@@ -145,20 +145,20 @@ import { AccountType, UserRole } from '../../../core/models';
           </button>
         </form>
 
-        <!-- Register Link -->
-        <div class="register-footer mt-4 text-center">
-          <p class="text-sm">
-            ليس لديك حساب؟ 
-            <a routerLink="/auth/register" class="register-link font-bold text-brand">سجل حساباً جديداً الآن</a>
-          </p>
-        </div>
-
         <!-- Simulated error status message -->
         <div class="alert alert-danger mt-4" *ngIf="errorMessage">
           <span class="material-symbols-outlined">error</span>
           <div>
             {{ errorMessage }}
           </div>
+        </div>
+
+        <!-- Register Link -->
+        <div class="register-footer">
+          <p>
+            ليس لديك حساب؟
+            <a routerLink="/auth/register" class="register-link">سجل حساباً جديداً الآن</a>
+          </p>
         </div>
       </div>
     </div>
@@ -350,12 +350,34 @@ import { AccountType, UserRole } from '../../../core/models';
       margin-top: 10px;
     }
 
+    .register-footer {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+
+      p {
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #64748b;
+        letter-spacing: 0.1px;
+        font-family: 'Cairo', 'Tajawal', sans-serif;
+      }
+    }
+
     .register-link {
       text-decoration: none;
-      margin-right: 4px;
+      margin-right: 6px;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 14.5px;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      transition: var(--transition);
+      border-bottom: 2px solid transparent;
       
       &:hover {
-        text-decoration: underline;
+        border-bottom-color: var(--brand);
+        opacity: 0.85;
       }
     }
 

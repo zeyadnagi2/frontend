@@ -1,1 +1,5 @@
+<div class="runtime-error-banner" *ngIf="runtimeError() as error">
+  <strong>Runtime error:</strong> {{ error }}
+  <button type="button" class="runtime-error-dismiss" (click)="clearRuntimeError()">Dismiss</button>
+</div>
 <router-outlet></router-outlet>

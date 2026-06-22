@@ -20,6 +20,7 @@ interface SidebarItem {
 export class SidebarComponent {
   @Input() isCollapsed = false;
   @Output() toggleCollapse = new EventEmitter<void>();
+  filteredMenuItems: SidebarItem[] = [];
 
   menuItems: SidebarItem[] = [
     { label: 'لوحة التحكم', path: '/dashboard', icon: 'dashboard' },
@@ -37,9 +38,14 @@ export class SidebarComponent {
     { label: 'المساعد الذكي', path: '/ai-assistant', icon: 'chat' }
   ];
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router) {
+    this.authService.currentUser$.subscribe(() => {
+      this.filteredMenuItems = this.buildMenuItems();
+    });
+    this.filteredMenuItems = this.buildMenuItems();
+  }
 
-  get filteredMenuItems(): SidebarItem[] {
+  private buildMenuItems(): SidebarItem[] {
     const user = this.authService.currentUserValue;
     if (!user) return [];
 
@@ -73,6 +79,10 @@ export class SidebarComponent {
       }
       return true;
     });
+  }
+
+  trackByPath(_index: number, item: SidebarItem): string {
+    return item.path;
   }
 
   logout() {

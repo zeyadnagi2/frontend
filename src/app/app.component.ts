@@ -1,12 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { RuntimeErrorService } from './core/services/runtime-error.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [CommonModule, RouterOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  title = 'frontend';
+  private readonly runtimeErrorService = inject(RuntimeErrorService);
+
+  readonly runtimeError = computed(() => this.runtimeErrorService.latestError());
+
+  clearRuntimeError(): void {
+    this.runtimeErrorService.clear();
+  }
 }

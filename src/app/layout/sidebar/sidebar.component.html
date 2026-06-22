@@ -10,7 +10,7 @@
   <!-- Menu Navigation -->
   <nav class="sidebar-nav">
     <ul>
-      <li *ngFor="let item of filteredMenuItems">
+      <li *ngFor="let item of filteredMenuItems; trackBy: trackByPath">
         <a [routerLink]="[item.path]" routerLinkActive="active" class="nav-link" [title]="item.label">
           <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
           <span class="nav-label" *ngIf="!isCollapsed">{{ item.label }}</span>

@@ -1,0 +1,116 @@
+<div class="reports-container fade-in">
+  <!-- Header -->
+  <div class="flex-between mb-4">
+    <div>
+      <h1 class="page-title">مركز التقارير والكشوفات</h1>
+      <p class="page-subtitle">توليد تقارير الأداء اللوجستي، كشوف حسابات العملاء، ونسب المرتجعات والتحصيلات</p>
+    </div>
+    
+    <div class="flex-gap-2">
+      <button class="btn btn-secondary" (click)="simulateExport('print')">
+        <span class="material-symbols-outlined">print</span>
+        طباعة التقرير
+      </button>
+      <button class="btn btn-secondary" (click)="simulateExport('pdf')">
+        <span class="material-symbols-outlined">picture_as_pdf</span>
+        تصدير PDF
+      </button>
+      <button class="btn btn-primary" (click)="simulateExport('excel')">
+        <span class="material-symbols-outlined">table_view</span>
+        تصدير Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card mb-4">
+    <h3 class="section-title mt-0">فلاتر كشف التقرير</h3>
+    <div class="form-grid">
+      <!-- Date start -->
+      <div class="form-group">
+        <label>تاريخ البدء</label>
+        <input type="date" class="form-control" [(ngModel)]="startDate" (change)="applyFilters()" />
+      </div>
+
+      <!-- Date end -->
+      <div class="form-group">
+        <label>تاريخ الانتهاء</label>
+        <input type="date" class="form-control" [(ngModel)]="endDate" (change)="applyFilters()" />
+      </div>
+
+      <!-- Status -->
+      <div class="form-group">
+        <label>حالة الشحنات</label>
+        <select class="form-control" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+          <option value="">جميع الحالات</option>
+          <option *ngFor="let st of statuses" [value]="st">{{ st }}</option>
+        </select>
+      </div>
+
+      <!-- Customer -->
+      <div class="form-group">
+        <label>العميل الراسل</label>
+        <select class="form-control" [(ngModel)]="selectedCustomer" (change)="applyFilters()">
+          <option value="">جميع العملاء</option>
+          <option *ngFor="let cust of customers" [value]="cust">{{ cust }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data table with summaries -->
+  <div class="card">
+    <div class="card-title">جدول البيانات المستخرجة</div>
+    
+    <div class="table-responsive mt-2">
+      <table class="table-custom text-sm">
+        <thead>
+          <tr>
+            <th>رقم البوليصة</th>
+            <th>تاريخ التسجيل</th>
+            <th>العميل الراسل</th>
+            <th>المستلم</th>
+            <th>المحافظة والمنطقة</th>
+            <th>مبلغ الشحنة COD</th>
+            <th>تكلفة الشحن</th>
+            <th>حالة الشحنة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of filteredShipments">
+            <td class="font-mono"><strong>{{ s.id }}</strong></td>
+            <td>{{ s.createdDate | date:'yyyy-MM-dd HH:mm' }}</td>
+            <td>{{ s.customerName }}</td>
+            <td>{{ s.receiverName }}</td>
+            <td>{{ s.governorate }} - {{ s.region }}</td>
+            <td class="font-semibold">{{ s.codAmount | number }} ج.م</td>
+            <td class="text-muted">{{ s.shippingFee | number }} ج.م</td>
+            <td>
+              <span class="badge" [ngClass]="{
+                'badge-wait': s.status === 'انتظار',
+                'badge-accepted': s.status === 'مقبولة',
+                'badge-warehouse': s.status === 'في المخزن',
+                'badge-delivery': s.status === 'خرج للتسليم',
+                'badge-delivered': s.status === 'تم التسليم' || s.status === 'تسليم جزئي',
+                'badge-returned': s.status === 'مرتجعة' || s.status === 'ملغاة'
+              }">
+                {{ s.status }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="filteredShipments.length === 0">
+            <td colspan="8" class="text-center py-8 text-muted">لا توجد بيانات مطابقة لمعايير البحث</td>
+          </tr>
+        </tbody>
+        <tfoot *ngIf="filteredShipments.length > 0">
+          <tr class="summary-footer-row">
+            <td colspan="5" class="text-right font-bold">الإجمالي المالي للتقرير:</td>
+            <td class="font-extrabold text-emerald">{{ calculateTotalCod() | number }} ج.م</td>
+            <td class="font-bold text-blue">{{ calculateTotalShipping() | number }} ج.م</td>
+            <td class="font-bold">{{ filteredShipments.length }} شحنة</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<div class="finance-container fade-in">
+  <!-- Header -->
+  <div class="flex-between mb-4">
+    <div>
+      <h1 class="page-title">الحسابات والمالية والخزنة</h1>
+      <p class="page-subtitle">متابعة الأرصدة النقدية في الخزينة الرئيسية، تسجيل الإيرادات، المصروفات، والقيود المحاسبية</p>
+    </div>
+    
+    <div class="flex-gap-2">
+      <button class="btn btn-emerald" (click)="openTxModal('وارد')">
+        <span class="material-symbols-outlined">add</span>
+        عملية توريد (وارد)
+      </button>
+      <button class="btn btn-red" (click)="openTxModal('منصرف')">
+        <span class="material-symbols-outlined">remove</span>
+        عملية صرف (منصرف)
+      </button>
+    </div>
+  </div>
+
+  <!-- Finance Summary Cards -->
+  <div class="finance-summary-grid mb-4">
+    <!-- Vault Balance -->
+    <div class="card vault-card text-center">
+      <span class="material-symbols-outlined vault-icon">account_balance</span>
+      <h4 class="mt-2">الرصيد الفعلي بالخزينة الرئيسية</h4>
+      <h2 class="vault-value text-emerald font-extrabold">{{ vaultBalance | number }} ج.م</h2>
+    </div>
+
+    <!-- Category statistics -->
+    <div class="card stat-subcard">
+      <div class="card-title">إيرادات ومتحصلات هذا الشهر</div>
+      <div class="stat-info">
+        <h3 class="text-emerald">+ 124,500 ج.م</h3>
+        <p class="text-muted">موزعة على عهد المناديب وتوريد الحسابات</p>
+      </div>
+    </div>
+
+    <div class="card stat-subcard">
+      <div class="card-title">المصروفات والمسحوبات الإدارية</div>
+      <div class="stat-info">
+        <h3 class="text-red">- 14,800 ج.م</h3>
+        <p class="text-muted">تشمل رواتب، إيجارات، وصيانة سيارات التوصيل</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger table -->
+  <div class="card">
+    <div class="card-title">دفتر الحسابات وحركات الخزينة</div>
+    
+    <div class="table-responsive mt-2">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>كود المعاملة</th>
+            <th>تاريخ الحركة</th>
+            <th>نوع المعاملة</th>
+            <th>التصنيف</th>
+            <th>المبلغ</th>
+            <th>البيان والتفاصيل</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of transactions">
+            <td class="font-mono"><strong>{{ t.id }}</strong></td>
+            <td>{{ t.date | date:'yyyy-MM-dd HH:mm' }}</td>
+            <td>
+              <span class="badge" [ngClass]="t.type === 'وارد' ? 'badge-accepted' : 'badge-returned'">
+                {{ t.type }}
+              </span>
+            </td>
+            <td><span class="category-tag">{{ t.category }}</span></td>
+            <td>
+              <strong [ngClass]="t.type === 'وارد' ? 'text-emerald' : 'text-red'">
+                {{ t.type === 'وارد' ? '+' : '-' }} {{ t.amount | number }} ج.م
+              </strong>
+            </td>
+            <td>{{ t.description }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="t.status === 'مدفوعة' ? 'active' : 'pending'">
+                {{ t.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Transaction Dialog Modal Simulation -->
+  <div class="modal-backdrop" *ngIf="showTxModal">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>{{ txType === 'وارد' ? 'تسجيل عملية توريد للخزنة' : 'تسجيل إذن صرف نقدية' }}</h3>
+        <button class="close-btn" (click)="closeTxModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>المبلغ المطلوب (ج.م)</label>
+            <input type="number" class="form-control" [(ngModel)]="txAmount" placeholder="أدخل القيمة..." min="1" />
+          </div>
+          <div class="form-group">
+            <label>التصنيف</label>
+            <select class="form-control" [(ngModel)]="txCategory">
+              <option *ngFor="let cat of categories[txType]" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label>البيان / تفاصيل العملية</label>
+          <textarea class="form-control" [(ngModel)]="txDesc" placeholder="أدخل تفاصيل وملاحظات الحركة..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeTxModal()">إلغاء</button>
+        <button class="btn" [ngClass]="txType === 'وارد' ? 'btn-emerald' : 'btn-red'" (click)="submitTransaction()" [disabled]="txAmount <= 0">
+          تأكيد وتسجيل الحركة
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

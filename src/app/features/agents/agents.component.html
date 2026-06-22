@@ -1,0 +1,58 @@
+<div class="agents-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">وكلاء شحن المحافظات</h1>
+    <p class="page-subtitle">إدارة شركات شحن الطرف الثالث (3PL)، تسوية الحسابات الإقليمية، ومتابعة عمولات الوكلاء</p>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-title">شركات شحن المحافظات الشريكة</div>
+    
+    <div class="table-responsive mt-2">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>كود الوكيل</th>
+            <th>اسم الوكيل / الشركة</th>
+            <th>الفرع الرئيسي للوكيل</th>
+            <th>المحافظة والمنطقة</th>
+            <th>نسبة عمولة الوكيل</th>
+            <th>التحصيلات النقدية الحالية</th>
+            <th>عمولة الوكيل المتوقعة</th>
+            <th>الحالة</th>
+            <th>العمليات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of agents">
+            <td class="font-mono"><strong>{{ a.id }}</strong></td>
+            <td><strong>{{ a.name }}</strong></td>
+            <td>{{ a.branch }}</td>
+            <td>{{ a.governorate }}</td>
+            <td class="font-semibold text-blue">{{ a.commissionRate }}%</td>
+            <td class="font-semibold text-emerald">{{ a.totalCollected | number }} ج.م</td>
+            <td class="font-semibold text-muted">
+              {{ (a.totalCollected * a.commissionRate / 100) | number }} ج.م
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="a.status === 'نشط' ? 'active' : 'suspended'">
+                {{ a.status }}
+              </span>
+            </td>
+            <td>
+              <button 
+                class="btn btn-accent btn-sm" 
+                [disabled]="a.totalCollected === 0"
+                (click)="settleAgent(a)"
+              >
+                <span class="material-symbols-outlined">payments</span>
+                تسوية الوكيل
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

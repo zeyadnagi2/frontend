@@ -1,0 +1,125 @@
+<div class="details-container fade-in" *ngIf="shipment">
+  <!-- Header Actions -->
+  <div class="flex-between mb-4">
+    <div>
+      <div class="flex-gap-3">
+        <h1 class="page-title">تفاصيل الشحنة: {{ shipment.id }}</h1>
+        <app-status-badge [status]="shipment.status"></app-status-badge>
+      </div>
+      <p class="page-subtitle">تاريخ التسجيل: {{ shipment.createdDate | date:'yyyy-MM-dd HH:mm' }}</p>
+    </div>
+    <div class="flex-gap-2">
+      <button class="btn btn-secondary" routerLink="/shipments">
+        <span class="material-symbols-outlined">arrow_back</span>
+        قائمة الشحنات
+      </button>
+      <button class="btn btn-secondary" routerLink="/shipments/edit/{{shipment.id}}">
+        <span class="material-symbols-outlined">edit</span>
+        تعديل الشحنة
+      </button>
+      <button class="btn btn-primary" (click)="simulatePrint()">
+        <span class="material-symbols-outlined">print</span>
+        طباعة البوليصة
+      </button>
+    </div>
+  </div>
+
+  <!-- Detail grid content -->
+  <div class="details-grid">
+    <!-- Right side: details and finance -->
+    <div class="right-column">
+      <!-- 1. General Details Card -->
+      <div class="card mb-4">
+        <h3 class="section-title mt-0">بيانات الشحنة والعنوان</h3>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="label">العميل الراسل:</span>
+            <span class="val font-bold text-blue">{{ shipment.customerName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">اسم المستلم:</span>
+            <span class="val">{{ shipment.receiverName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">رقم الهاتف:</span>
+            <span class="val font-mono">{{ shipment.receiverPhone }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">العنوان والمحافظة:</span>
+            <span class="val">{{ shipment.governorate }} - {{ shipment.region }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">العنوان بالتفصيل:</span>
+            <span class="val">{{ shipment.address }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">محتوى الشحنة:</span>
+            <span class="val">{{ shipment.content }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">القطع والوزن:</span>
+            <span class="val">{{ shipment.piecesCount }} قطع | {{ shipment.weight }} كجم</span>
+          </div>
+          <div class="info-row" *ngIf="shipment.isExchange">
+            <span class="label">نوع الشحنة:</span>
+            <span class="val badge badge-wait">شحنة استبدال (Old Item Exchange)</span>
+          </div>
+          <div class="info-row" *ngIf="shipment.shelfLocation">
+            <span class="label">موقع الرف بالمخزن:</span>
+            <span class="val badge badge-warehouse">{{ shipment.shelfLocation }}</span>
+          </div>
+          <div class="info-row" *ngIf="shipment.notes">
+            <span class="label">ملاحظات العميل:</span>
+            <span class="val note-text">{{ shipment.notes }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Financial Details Card -->
+      <div class="card">
+        <h3 class="section-title mt-0">حالة التحصيل المالي والسداد</h3>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="label">مبلغ الشحنة COD:</span>
+            <span class="val font-bold text-emerald">{{ shipment.codAmount | number }} ج.م</span>
+          </div>
+          <div class="info-row">
+            <span class="label">تكلفة الشحن:</span>
+            <span class="val text-muted">{{ shipment.shippingFee | number }} ج.م</span>
+          </div>
+          <div class="info-row divider">
+            <span class="label">صافي مستحقات العميل:</span>
+            <span class="val font-bold text-blue">{{ (shipment.codAmount - shipment.shippingFee) | number }} ج.م</span>
+          </div>
+          
+          <div class="info-row mt-2">
+            <span class="label">حالة تحصيل المبلغ:</span>
+            <span class="val">
+              <span class="status-indicator" [ngClass]="shipment.paymentStatus"></span>
+              {{ shipment.paymentStatus }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="label">حالة سداد العميل:</span>
+            <span class="val">
+              <span class="status-indicator" [ngClass]="shipment.settlementStatus"></span>
+              {{ shipment.settlementStatus }}
+            </span>
+          </div>
+          <div class="info-row" *ngIf="shipment.courierName">
+            <span class="label">المندوب المسؤول:</span>
+            <span class="val font-bold">{{ shipment.courierName }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left side: Timeline tracker -->
+    <div class="left-column">
+      <div class="card timeline-card">
+        <h3 class="section-title mt-0 mb-4">تايم لاين التتبع وتاريخ العمليات</h3>
+        <app-shipment-timeline [events]="shipment.timeline"></app-shipment-timeline>
+      </div>
+    </div>
+  </div>
+</div>

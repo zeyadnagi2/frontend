@@ -1,0 +1,86 @@
+<div class="ai-assistant-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">المساعد الذكي لنظام إكسبريس</h1>
+    <p class="page-subtitle">قم بالاستعلام الفوري عن تحليلات الشحن والتحصيل وحالات المناديب باستخدام الذكاء الاصطناعي</p>
+  </div>
+
+  <div class="chat-card-container card">
+    <!-- Chat Inner Header -->
+    <div class="chat-header">
+      <div class="bot-info flex-align-center-gap">
+        <div class="bot-avatar animate-bounce">
+          <span class="material-symbols-outlined">smart_toy</span>
+        </div>
+        <div>
+          <h4>مساعد إكسبريس الذكي (Express AI)</h4>
+          <span class="status-online"><span class="dot"></span>نشط الآن ومستعد للإجابة</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Bubbles Area -->
+    <div class="chat-body">
+      <div class="msg-wrapper" *ngFor="let msg of messages" [ngClass]="msg.sender">
+        <!-- Avatar indicator -->
+        <div class="chat-avatar">
+          <span class="material-symbols-outlined">
+            {{ msg.sender === 'bot' ? 'smart_toy' : 'person' }}
+          </span>
+        </div>
+        <!-- Bubble itself -->
+        <div class="bubble">
+          <p class="bubble-text">{{ msg.text }}</p>
+          <span class="bubble-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+        </div>
+      </div>
+
+      <!-- Typing Loader Bubble -->
+      <div class="msg-wrapper bot" *ngIf="loading">
+        <div class="chat-avatar">
+          <span class="material-symbols-outlined">smart_toy</span>
+        </div>
+        <div class="bubble typing-bubble">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suggested Questions Chips -->
+    <div class="suggestions-box">
+      <span class="label">أسئلة مقترحة سريعة:</span>
+      <div class="chips-list">
+        <button 
+          class="chip-btn" 
+          *ngFor="let q of suggestedQuestions" 
+          (click)="sendQuery(q)"
+          [disabled]="loading"
+        >
+          {{ q }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat Input Area -->
+    <div class="chat-footer">
+      <div class="input-form">
+        <input 
+          type="text" 
+          class="form-control chat-input" 
+          placeholder="اكتب استفسارك هنا (مثال: ما هي الشحنات المؤجلة اليوم؟)..."
+          [(ngModel)]="queryText"
+          (keyup.enter)="sendQuery()"
+          [disabled]="loading"
+        />
+        <button class="btn btn-primary send-btn" (click)="sendQuery()" [disabled]="!queryText.trim() || loading">
+          <span class="material-symbols-outlined">send</span>
+          إرسال الاستفسار
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

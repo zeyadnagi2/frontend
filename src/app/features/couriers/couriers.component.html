@@ -1,0 +1,136 @@
+<div class="couriers-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">حسابات وتسويات المناديب</h1>
+    <p class="page-subtitle">متابعة تحصيلات المناديب، نسب الإنجاز، العهد النقدية، وإجراء تسويات تقفيل الحسابات (التوريد)</p>
+  </div>
+
+  <!-- Search Card -->
+  <div class="card mb-4">
+    <div class="form-group mb-0">
+      <label>البحث عن مندوب</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        placeholder="ابحث باسم المندوب أو رقم الهاتف..." 
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+  </div>
+
+  <!-- Couriers Table -->
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>كود المندوب</th>
+          <th>اسم المندوب</th>
+          <th>رقم الهاتف</th>
+          <th>مناطق التغطية</th>
+          <th>نسبة الإنجاز</th>
+          <th>إجمالي الشحنات</th>
+          <th>العهدة النقدية (المحصلة)</th>
+          <th>المديونية</th>
+          <th>العمولة المستحقة</th>
+          <th>حالة المندوب</th>
+          <th style="width: 150px;">التسوية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of couriers">
+          <td class="font-mono"><strong>{{ c.id }}</strong></td>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.phone }}</td>
+          <td>
+            <div class="areas-list">
+              <span class="area-tag" *ngFor="let area of c.regions">{{ area }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="flex-align-center-gap">
+              <span class="pct-text font-bold">{{ (c.totalDelivered / (c.totalAssigned || 1) * 100) | number:'1.0-0' }}%</span>
+              <div class="fill-bar-bg small">
+                <div class="fill-bar" [style.width]="(c.totalDelivered / (c.totalAssigned || 1) * 100) + '%'"></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="delivered-count font-semibold">{{ c.totalDelivered }} تم التسليم</span>
+            <span class="divider">/</span>
+            <span class="assigned-count text-muted">{{ c.totalAssigned }} كلي</span>
+          </td>
+          <td>
+            <span class="wallet-val font-bold text-emerald" *ngIf="c.walletBalance > 0">
+              {{ c.walletBalance | number }} ج.م
+            </span>
+            <span class="text-muted" *ngIf="c.walletBalance === 0">0 ج.م</span>
+          </td>
+          <td class="text-red font-semibold">{{ c.debt | number }} ج.م</td>
+          <td class="text-blue font-semibold">{{ c.commission | number }} ج.م</td>
+          <td>
+            <span class="status-badge" [ngClass]="(c.status || 'نشط') === 'نشط' ? 'active' : 'on-leave'">
+              {{ (c.status || 'نشط') === 'نشط' ? 'نشط (متوفر)' : 'إجازة' }}
+            </span>
+          </td>
+          <td>
+            <button 
+              class="btn btn-accent btn-sm btn-block-sm" 
+              [disabled]="c.walletBalance === 0"
+              (click)="openSettleModal(c)"
+            >
+              <span class="material-symbols-outlined">payments</span>
+              تقفيل الحساب
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Settle Up Modal Simulation -->
+  <div class="modal-backdrop" *ngIf="showSettleModal && activeCourier">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>تسوية وتقفيل حساب المندوب</h3>
+        <button class="close-btn" (click)="closeSettleModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="courier-profile flex-align-center-gap mb-4">
+          <div class="avatar">
+            <span class="material-symbols-outlined">person</span>
+          </div>
+          <div>
+            <h4>{{ activeCourier.name }}</h4>
+            <p class="text-muted">المحافظة: {{ activeCourier.governorate }}</p>
+          </div>
+        </div>
+
+        <div class="settlement-summary-box mb-4">
+          <div class="summary-row">
+            <span>العهدة النقدية بالكامل (المحصلة من العملاء):</span>
+            <span class="val text-emerald font-bold">{{ activeCourier.walletBalance | number }} ج.م</span>
+          </div>
+          <div class="summary-row">
+            <span>عمولة المندوب المستحقة (تُخصم للتوريد):</span>
+            <span class="val text-blue font-bold">- {{ activeCourier.commission | number }} ج.م</span>
+          </div>
+          <div class="summary-row divider">
+            <span>الصافي المورد للخزينة الرئيسية:</span>
+            <span class="val text-primary font-bold big">{{ (activeCourier.walletBalance - activeCourier.commission) | number }} ج.م</span>
+          </div>
+        </div>
+
+        <div class="alert alert-info">
+          <span class="material-symbols-outlined">info</span>
+          <div>
+            عند النقر على "تأكيد التوريد وإغلاق الحساب"، سيتم تصفير عهدة المندوب والعمولة المستحقة، وتحويل صافي التوريد تلقائياً إلى رصيد الخزينة.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeSettleModal()">إلغاء</button>
+        <button class="btn btn-primary" (click)="submitSettlement()">تأكيد التوريد وإغلاق الحساب</button>
+      </div>
+    </div>
+  </div>
+</div>

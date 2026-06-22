@@ -1,0 +1,225 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header flex-between">
+    <div>
+      <h1 class="page-title">لوحة التحكم الرئيسية</h1>
+      <p class="page-subtitle">مرحباً بك في نظام إكسبريس لإدارة الشحن والتحصيل الدفع عند الاستلام</p>
+    </div>
+    <div class="flex-gap-2">
+      <button class="btn btn-secondary">
+        <span class="material-symbols-outlined">calendar_today</span>
+        اليوم: {{ todayDate | date:'yyyy-MM-dd' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Operational Metrics Section -->
+  <h2 class="section-title">مؤشرات التشغيل والتوصيل</h2>
+  <div class="metrics-grid">
+    <app-stats-card 
+      title="شحنات جديدة اليوم" 
+      [value]="newToday.toString()" 
+      icon="add_shopping_cart" 
+      trend="+8%" 
+      trendType="up"
+      iconColor="#2563eb"
+      iconBgColor="#dbeafe">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="شحنات تم تسليمها" 
+      [value]="delivered.toString()" 
+      icon="task_alt" 
+      trend="+14%" 
+      trendType="up"
+      iconColor="#10b981"
+      iconBgColor="#d1fae5">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="شحنات مرتجعة" 
+      [value]="returned.toString()" 
+      icon="assignment_return" 
+      trend="-3%" 
+      trendType="down"
+      iconColor="#ef4444"
+      iconBgColor="#fee2e2">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="شحنات مؤجلة" 
+      [value]="delayed.toString()" 
+      icon="pending_actions" 
+      trend="+2%" 
+      trendType="neutral"
+      iconColor="#f59e0b"
+      iconBgColor="#fef3c7">
+    </app-stats-card>
+  </div>
+
+  <!-- Financial Metrics Section -->
+  <h2 class="section-title">التدفقات المالية والتحصيل</h2>
+  <div class="metrics-grid grid-6">
+    <app-stats-card 
+      title="إجمالي التحصيلات (COD)" 
+      [value]="(totalCollected | number:'1.0-0') ?? '0'" 
+      icon="account_balance_wallet" 
+      trend="+18%" 
+      trendType="up"
+      iconColor="#0d9488"
+      iconBgColor="#ccfbf1">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="مستحقات العملاء" 
+      [value]="(customerReceivables | number:'1.0-0') ?? '0'" 
+      icon="output" 
+      trend="+5%" 
+      trendType="up"
+      iconColor="#7c3aed"
+      iconBgColor="#f3e8ff">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="مديونيات المناديب" 
+      [value]="(courierDebts | number:'1.0-0') ?? '0'" 
+      icon="price_change" 
+      trend="-12%" 
+      trendType="down"
+      iconColor="#db2777"
+      iconBgColor="#fce7f3">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="إيرادات الشهر" 
+      [value]="(monthlyRevenue | number:'1.0-0') ?? '0'" 
+      icon="payments" 
+      trend="+22%" 
+      trendType="up"
+      iconColor="#059669"
+      iconBgColor="#d1fae5">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="مصروفات الشهر" 
+      [value]="(monthlyExpenses | number:'1.0-0') ?? '0'" 
+      icon="outbox" 
+      trend="+1.2%" 
+      trendType="neutral"
+      iconColor="#dc2626"
+      iconBgColor="#fee2e2">
+    </app-stats-card>
+
+    <app-stats-card 
+      title="صافي الربح" 
+      [value]="(netProfit | number:'1.0-0') ?? '0'" 
+      icon="query_stats" 
+      trend="+29%" 
+      trendType="up"
+      iconColor="#2563eb"
+      iconBgColor="#dbeafe">
+    </app-stats-card>
+  </div>
+
+  <!-- Charts Layout Grid -->
+  <div class="charts-grid">
+    <!-- Chart 1: Statuses -->
+    <div class="card chart-card">
+      <div class="card-title">
+        <span>توزيع الشحنات حسب الحالة</span>
+        <span class="material-symbols-outlined muted">pie_chart</span>
+      </div>
+      <div class="bar-chart-vertical">
+        <div class="status-bar-row" *ngFor="let item of statusCounts">
+          <div class="row-meta flex-between">
+            <span class="status-name">{{ item.name }}</span>
+            <span class="status-val font-semibold">{{ item.count }} شحنة ({{ item.pct }}%)</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" [style.width]="item.pct + '%'" [style.background-color]="item.color"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Daily Collections -->
+    <div class="card chart-card">
+      <div class="card-title">
+        <span>اتجاه التحصيلات هذا الأسبوع</span>
+        <span class="material-symbols-outlined muted">bar_chart</span>
+      </div>
+      <div class="trend-bars-container">
+        <div class="trend-bar-wrapper" *ngFor="let day of collectionsTrend">
+          <div class="trend-bar-val">{{ day.amount | number:'1.0-0' }}</div>
+          <div class="trend-bar-pillar">
+            <div class="pillar-fill" [style.height]="day.pct + '%'"></div>
+          </div>
+          <span class="trend-bar-label">{{ day.day }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid grid-3-cols">
+    <!-- Chart 3: Top Couriers -->
+    <div class="card chart-card">
+      <div class="card-title">
+        <span>أفضل المناديب تسليماً</span>
+        <span class="material-symbols-outlined gold">military_tech</span>
+      </div>
+      <div class="leaderboard">
+        <div class="leaderboard-item" *ngFor="let courier of topCouriers; let i = index">
+          <div class="rank">{{ i + 1 }}</div>
+          <div class="leader-details">
+            <span class="leader-name">{{ courier.name }}</span>
+            <div class="progress-bar">
+              <div class="progress-fill courier-fill" [style.width]="courier.pct + '%'"></div>
+            </div>
+          </div>
+          <span class="leader-score">{{ courier.completed }} تسليم</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Top Customers -->
+    <div class="card chart-card">
+      <div class="card-title">
+        <span>أكثر العملاء شحناً (حجم المعاملات)</span>
+        <span class="material-symbols-outlined info-blue">trending_up</span>
+      </div>
+      <div class="leaderboard">
+        <div class="leaderboard-item" *ngFor="let cust of topCustomers; let i = index">
+          <div class="rank customer-rank">{{ i + 1 }}</div>
+          <div class="leader-details">
+            <span class="leader-name">{{ cust.name }}</span>
+            <div class="progress-bar">
+              <div class="progress-fill customer-fill" [style.width]="cust.pct + '%'"></div>
+            </div>
+          </div>
+          <span class="leader-score">{{ cust.balance | number }} ج.م</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 5: Regional Returns -->
+    <div class="card chart-card">
+      <div class="card-title">
+        <span>نسبة المرتجعات حسب المنطقة</span>
+        <span class="material-symbols-outlined danger-red">warning</span>
+      </div>
+      <div class="returns-regions">
+        <div class="region-rate-row" *ngFor="let reg of regionalReturns">
+          <div class="flex-between mb-1">
+            <span class="region-label">{{ reg.name }}</span>
+            <span class="region-pct" [class.high-returns]="reg.rate > 10">{{ reg.rate }}% مرتجع</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill returns-fill" 
+                 [class.warning-fill]="reg.rate > 10" 
+                 [style.width]="reg.rate * 5 + '%'"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

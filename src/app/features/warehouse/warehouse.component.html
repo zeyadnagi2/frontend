@@ -1,0 +1,244 @@
+<div class="warehouse-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">إدارة المخزن والرفوف</h1>
+    <p class="page-subtitle">تخزين وتسكين الشحنات، متابعة سعة الرفوف، جرد المرتجعات، وإدارة المؤجلات</p>
+  </div>
+
+  <!-- Scanner Simulator Card -->
+  <div class="card mb-4 scan-card">
+    <div class="card-title">
+      <span>محاكي ماسح الشحنات (Barcode Scanner Simulator)</span>
+      <span class="material-symbols-outlined scanner-icon">barcode_scanner</span>
+    </div>
+    
+    <div class="scanner-grid">
+      <!-- Left side: Scanner form -->
+      <div class="scanner-form">
+        <div class="form-group">
+          <label for="barcode">امسح باركود الشحنة أو أدخل رقم البوليصة</label>
+          <div class="flex-gap-2">
+            <input 
+              type="text" 
+              id="barcode" 
+              class="form-control barcode-input" 
+              placeholder="مثال: EXP100004..." 
+              [(ngModel)]="scanBarcode" 
+              (keyup.enter)="simulateScan()"
+            />
+            <button class="btn btn-primary" (click)="simulateScan()">
+              <span class="material-symbols-outlined">qr_code_scanner</span>
+              مسح البوليصة
+            </button>
+          </div>
+        </div>
+
+        <div class="alert mt-2" *ngIf="scanMessage" [ngClass]="'alert-' + scanMessageType">
+          <span class="material-symbols-outlined">
+            {{ scanMessageType === 'success' ? 'check_circle' : scanMessageType === 'danger' ? 'error' : 'info' }}
+          </span>
+          <div>{{ scanMessage }}</div>
+        </div>
+      </div>
+
+      <!-- Right side: Scanner results -->
+      <div class="scanner-result-box" *ngIf="scanResult">
+        <h4 class="mb-2">بيانات الشحنة المفحوصة:</h4>
+        <div class="result-details mb-4">
+          <p><strong>رقم البوليصة:</strong> {{ scanResult.id }}</p>
+          <p><strong>العميل الراسل:</strong> {{ scanResult.customerName }}</p>
+          <p><strong>اسم المستلم:</strong> {{ scanResult.receiverName }}</p>
+          <p><strong>العنوان:</strong> {{ scanResult.governorate }} - {{ scanResult.region }}</p>
+          <p><strong>الموقع الحالي:</strong> 
+            <span class="badge" [class.badge-warehouse]="scanResult.shelfLocation" [class.badge-wait]="!scanResult.shelfLocation">
+              {{ scanResult.shelfLocation ? 'الرف ' + scanResult.shelfLocation : 'غير مسكنة بالرفوف' }}
+            </span>
+          </p>
+        </div>
+
+        <!-- Housing actions -->
+        <div class="housing-action">
+          <label>تعيين رف جديد للتسكين:</label>
+          <div class="flex-gap-2">
+            <select class="form-control" [(ngModel)]="scanShelfInput">
+              <option value="">اختر الرف المستهدف...</option>
+              <option *ngFor="let shelf of shelves" [value]="shelf.id">{{ shelf.name }} ({{ shelf.id }})</option>
+            </select>
+            <button class="btn btn-accent" [disabled]="!scanShelfInput" (click)="updateShelfHousing()">
+              تسكين في الرف
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="warehouse-tabs mb-4">
+    <button class="tab-btn" [class.active]="activeTab === 'shelves'" (click)="activeTab = 'shelves'">
+      <span class="material-symbols-outlined icon">warehouse</span>
+      أماكن التخزين والرفوف
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'in-warehouse'" (click)="activeTab = 'in-warehouse'">
+      <span class="material-symbols-outlined icon">inventory_2</span>
+      الوحدات في المخزن الأساسي ({{ inWarehouseShipments.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'returns'" (click)="activeTab = 'returns'">
+      <span class="material-symbols-outlined icon">assignment_return</span>
+      شحنات مرتجعة ({{ returnedShipments.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'delayed'" (click)="activeTab = 'delayed'">
+      <span class="material-symbols-outlined icon">pending_actions</span>
+      شحنات مؤجلة ({{ delayedShipments.length }})
+    </button>
+  </div>
+
+  <!-- Tab Content Grid -->
+  <div class="tab-content">
+    <!-- Shelves capacity -->
+    <div class="card" *ngIf="activeTab === 'shelves'">
+      <div class="card-title">
+        <span>أماكن التخزين والرفوف</span>
+        <button class="btn btn-secondary btn-sm" (click)="addShelfSim()">إضافة رف</button>
+      </div>
+      
+      <div class="table-responsive mt-2">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>كود الرف</th>
+              <th>اسم الرف</th>
+              <th>المنطقة المغطاة</th>
+              <th>السعة الكلية</th>
+              <th>الشحنات الحالية</th>
+              <th>الامتلاء</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of shelves">
+              <td class="font-mono"><strong>{{ s.id }}</strong></td>
+              <td>{{ s.name }}</td>
+              <td>{{ s.regionName }}</td>
+              <td>{{ s.maxCapacity }} قطة</td>
+              <td class="font-bold">{{ s.currentCount }} شحنة</td>
+              <td>
+                <div class="fill-bar-wrapper flex-gap-2">
+                  <div class="fill-bar-bg">
+                    <div class="fill-bar" 
+                         [class.full]="(s.currentCount / s.maxCapacity * 100) > 80"
+                         [style.width]="(s.currentCount / s.maxCapacity * 100) + '%'"></div>
+                  </div>
+                  <span class="pct-text">{{ (s.currentCount / s.maxCapacity * 100) | number:'1.0-0' }}%</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Main warehouse list -->
+    <div class="card flex-column" *ngIf="activeTab === 'in-warehouse'">
+      <div class="card-title">
+        <span>الشحنات الموجودة بالمخزن الرئيسي</span>
+      </div>
+      
+      <div class="table-responsive mt-2">
+        <table class="table-custom text-sm">
+          <thead>
+            <tr>
+              <th>رقم البوليصة</th>
+              <th>العميل الراسل</th>
+              <th>المستلم</th>
+              <th>العنوان</th>
+              <th>موقع الرف</th>
+              <th>عدد القطع</th>
+              <th>قيمة الشحنة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let w of inWarehouseShipments">
+              <td class="font-mono text-brand font-bold">{{ w.id }}</td>
+              <td>{{ w.customerName }}</td>
+              <td>{{ w.receiverName }}</td>
+              <td>{{ w.governorate }} - {{ w.region }}</td>
+              <td>
+                <span class="badge badge-warehouse" *ngIf="w.shelfLocation">الرف {{ w.shelfLocation }}</span>
+                <span class="badge badge-wait" *ngIf="!w.shelfLocation">غير مسكنة</span>
+              </td>
+              <td>{{ w.piecesCount }} قطع</td>
+              <td>{{ w.codAmount }} ج.م</td>
+            </tr>
+            <tr *ngIf="inWarehouseShipments.length === 0">
+              <td colspan="7" class="text-center text-muted">لا توجد شحنات حالياً بالمخزن الأساسي</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Returns list -->
+    <div class="card flex-column" *ngIf="activeTab === 'returns'">
+      <div class="card-title">
+        <span>شحنات مرتجعة بانتظار التسليم للراسل</span>
+      </div>
+      
+      <div class="table-responsive mt-2">
+        <table class="table-custom text-sm">
+          <thead>
+            <tr>
+              <th>رقم البوليصة</th>
+              <th>العميل الراسل</th>
+              <th>المستلم</th>
+              <th>قيمة الشحنة</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of returnedShipments">
+              <td class="font-mono text-red font-bold">{{ r.id }}</td>
+              <td>{{ r.customerName }}</td>
+              <td>{{ r.receiverName }}</td>
+              <td>{{ r.codAmount }} ج.م</td>
+              <td><span class="badge badge-returned">{{ r.status }}</span></td>
+            </tr>
+            <tr *ngIf="returnedShipments.length === 0">
+              <td colspan="5" class="text-center text-muted">لا يوجد مرتجعات حالياً بالمخزن</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Delayed list -->
+    <div class="card flex-column" *ngIf="activeTab === 'delayed'">
+      <div class="card-title">
+        <span>شحنات مؤجلة بانتظار الخروج للتوصيل</span>
+      </div>
+      
+      <div class="table-responsive mt-2">
+        <table class="table-custom text-sm">
+          <thead>
+            <tr>
+              <th>رقم البوليصة</th>
+              <th>الراسل</th>
+              <th>المستلم</th>
+              <th>ملاحظات التأجيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of delayedShipments">
+              <td class="font-mono text-amber font-bold">{{ d.id }}</td>
+              <td>{{ d.customerName }}</td>
+              <td>{{ d.receiverName }}</td>
+              <td class="delay-reason">{{ d.timeline[d.timeline.length - 1].notes || 'طلب المستلم التأجيل' }}</td>
+            </tr>
+            <tr *ngIf="delayedShipments.length === 0">
+              <td colspan="4" class="text-center text-muted">لا توجد مؤجلات حالياً</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

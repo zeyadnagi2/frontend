@@ -1,0 +1,237 @@
+.warehouse-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Scanner simulation layout */
+.scan-card {
+  border-right: 4px solid var(--brand);
+}
+
+.scanner-icon {
+  color: var(--brand);
+  font-size: 28px;
+}
+
+.scanner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: flex-start;
+  margin-top: 12px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.barcode-input {
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.scanner-result-box {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  animation: fadeIn 0.3s ease-out;
+  border-right: 3px solid var(--color-warehouse);
+}
+
+.result-details {
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  p {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+    padding-bottom: 6px;
+  }
+
+  strong {
+    color: var(--text-muted);
+  }
+}
+
+.housing-action {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-body);
+  }
+}
+
+/* Capacity bar metrics */
+.fill-bar-wrapper {
+  display: flex;
+  align-items: center;
+  width: 140px;
+}
+
+.fill-bar-bg {
+  height: 6px;
+  background-color: var(--border);
+  border-radius: var(--radius-full);
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.fill-bar {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--brand);
+  transition: width 0.5s ease-in-out;
+  
+  &.full {
+    background-color: var(--color-returned);
+  }
+}
+
+.pct-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 32px;
+  text-align: left;
+}
+
+/* Alert notifications types */
+.alert {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  align-items: center;
+  
+  &.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  &.alert-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+  
+  &.alert-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+}
+
+.section-subtitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+
+.text-red { color: var(--color-returned); }
+.text-amber { color: var(--color-delivery); }
+
+.delay-reason {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.text-sm {
+  font-size: 13px !important;
+}
+.font-bold { font-weight: 700; }
+.font-mono { font-family: monospace; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mt-2 { margin-top: 12px; }
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tab Navigation Styles */
+.warehouse-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0px;
+  margin-bottom: 24px;
+  direction: rtl;
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 12px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    position: relative;
+    top: 2px;
+
+    &:hover {
+      color: var(--brand);
+      background: rgba(37, 99, 235, 0.04);
+      transform: translateY(-1px);
+    }
+
+    &.active {
+      color: var(--brand);
+      border-bottom: 3px solid var(--brand);
+      background: rgba(37, 99, 235, 0.07);
+      box-shadow: 0 -2px 10px rgba(37, 99, 235, 0.05);
+      font-weight: 800;
+    }
+
+    .icon {
+      font-size: 20px;
+      transition: transform 0.25s ease;
+    }
+
+    &:hover .icon {
+      transform: scale(1.15);
+    }
+  }
+}
+
+.tab-content {
+  animation: fadeIn 0.25s ease-out;
+}

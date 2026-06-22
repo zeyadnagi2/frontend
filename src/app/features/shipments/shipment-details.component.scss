@@ -1,0 +1,106 @@
+.details-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+}
+
+.mt-0 { margin-top: 0 !important; }
+.mb-4 { margin-bottom: 24px; }
+.font-bold { font-weight: 700; }
+.font-mono { font-family: monospace; }
+.text-blue { color: var(--brand); }
+.text-emerald { color: var(--color-delivered); }
+
+/* Information rows styling */
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  padding: 4px 0;
+
+  .label {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .val {
+    color: var(--text-title);
+    text-align: left;
+  }
+
+  &.divider {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+}
+
+.note-text {
+  background-color: var(--bg-main);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border-right: 3px solid var(--brand);
+  font-size: 13px;
+  text-align: right !important;
+  max-width: 70%;
+  line-height: 1.5;
+}
+
+/* Status Indicator Dots */
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-left: 6px;
+  vertical-align: middle;
+
+  &.انتظار { background-color: var(--color-wait); }
+  &.تم\\ التحصيل { background-color: var(--color-delivered); }
+  &.لم\\ يتم\\ التحصيل { background-color: var(--color-delivery); }
+  &.مرتجع { background-color: var(--color-returned); }
+  &.تم\\ السداد { background-color: var(--color-warehouse); }
+  &.لم\\ يتم\\ السداد { background-color: var(--color-distributed); }
+}
+
+.timeline-card {
+  height: 100%;
+}

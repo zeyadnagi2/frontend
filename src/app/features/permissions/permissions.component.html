@@ -1,0 +1,65 @@
+<div class="permissions-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">صلاحيات المستخدمين والرقابة</h1>
+    <p class="page-subtitle">إدارة مصفوفة الصلاحيات (RBAC)، التحكم بأدوار الموظفين الـ 9، ومراجعة سجل العمليات الأمني</p>
+  </div>
+
+  <div class="grid-layout">
+    <!-- Matrix card -->
+    <div class="card matrix-card">
+      <div class="card-title">
+        <span>مصفوفة التحكم في الوصول (Access Control Matrix)</span>
+        <span class="material-symbols-outlined text-blue">shield_person</span>
+      </div>
+      
+      <div class="table-responsive mt-2">
+        <table class="table-custom text-center">
+          <thead>
+            <tr>
+              <th style="text-align: right;">الدور الوظيفي</th>
+              <th *ngFor="let key of permissionKeys">{{ permissionLabels[key] }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rp of rolePermissions">
+              <td class="role-cell font-bold">{{ rp.role }}</td>
+              <td *ngFor="let key of permissionKeys">
+                <label class="custom-checkbox">
+                  <input 
+                    type="checkbox" 
+                    [checked]="rp.permissions[key]" 
+                    (change)="togglePermission(rp.role, key, $event)"
+                  />
+                  <span class="checkbox-fill"></span>
+                </label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Audit Logs card -->
+    <div class="card logs-card">
+      <div class="card-title">
+        <span>سجل الرقابة والعمليات الأمنية (Audit Trail)</span>
+        <span class="material-symbols-outlined danger-red">receipt_long</span>
+      </div>
+
+      <div class="logs-wrapper mt-2">
+        <div class="log-item" *ngFor="let log of auditLogs">
+          <div class="log-header">
+            <span class="user font-bold">{{ log.username }}</span>
+            <span class="badge badge-wait">{{ log.role }}</span>
+            <span class="time">{{ log.timestamp | date:'HH:mm:ss' }}</span>
+          </div>
+          <p class="log-desc">{{ log.details }}</p>
+          <div class="log-action">
+            <span class="badge badge-accepted">{{ log.action }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

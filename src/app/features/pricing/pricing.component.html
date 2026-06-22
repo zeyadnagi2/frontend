@@ -1,0 +1,79 @@
+<div class="pricing-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">قواعد تسعير التوصيل وعمولات المناديب</h1>
+    <p class="page-subtitle">تعديل تكاليف شحن الطرود، حساب رسوم المرتجعات، وتعيين حوافز وعمولات المناديب حسب التوزيع الجغرافي</p>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-title">مصفوفة التسعير الجغرافي للجمهورية</div>
+    
+    <div class="table-responsive mt-2">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th>النطاق الجغرافي / المحافظة</th>
+            <th>تكلفة التوصيل الأساسية</th>
+            <th>عمولة المندوب عند التسليم</th>
+            <th>تكلفة الشحنة المرتجعة للعميل</th>
+            <th>زمن الترانزيت المتوقع</th>
+            <th>العمليات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rules">
+            <td><strong>{{ r.governorate }}</strong></td>
+            <td class="font-semibold text-emerald">{{ r.baseDeliveryFee }} ج.م</td>
+            <td class="font-semibold text-blue">{{ r.courierCommission }} ج.م</td>
+            <td class="text-red">{{ r.returnFee }} ج.م</td>
+            <td>{{ r.transitDays }} أيام عمل</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" (click)="editRule(r)">
+                <span class="material-symbols-outlined">edit</span>
+                تعديل الأسعار
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Rule Modal Dialog -->
+  <div class="modal-backdrop" *ngIf="selectedRule">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>تعديل أسعار توصيل نطاق: {{ selectedRule.governorate }}</h3>
+        <button class="close-btn" (click)="cancelEdit()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>تكلفة التوصيل الأساسية للعميل (ج.م)</label>
+            <input type="number" class="form-control" [(ngModel)]="selectedRule.baseDeliveryFee" />
+          </div>
+          <div class="form-group">
+            <label>عمولة المندوب (ج.م)</label>
+            <input type="number" class="form-control" [(ngModel)]="selectedRule.courierCommission" />
+          </div>
+        </div>
+
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>رسوم الإرجاع في حال الفشل (ج.م)</label>
+            <input type="number" class="form-control" [(ngModel)]="selectedRule.returnFee" />
+          </div>
+          <div class="form-group">
+            <label>زمن التوصيل المتوقع (أيام)</label>
+            <input type="number" class="form-control" [(ngModel)]="selectedRule.transitDays" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="cancelEdit()">إلغاء</button>
+        <button class="btn btn-primary" (click)="saveRule()">تحديث القواعد</button>
+      </div>
+    </div>
+  </div>
+</div>

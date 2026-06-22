@@ -1,0 +1,221 @@
+.shipments-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.mb-4 { margin-bottom: 24px; }
+.mt-2 { margin-top: 8px; }
+.py-8 { padding: 32px 0; }
+
+.policy-number {
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  cursor: pointer;
+  
+  &:hover {
+    text-decoration: underline;
+    color: var(--brand-hover);
+  }
+}
+
+.amount {
+  color: var(--color-delivered);
+}
+
+.fee {
+  color: var(--text-muted);
+}
+
+.courier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--accent-light);
+  color: var(--accent-hover);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 700;
+  
+  .icon {
+    font-size: 16px;
+  }
+}
+
+.no-courier {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 12.5px;
+}
+
+/* Action buttons configuration */
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-blue {
+  color: var(--brand);
+  &:hover { background-color: var(--brand-light); }
+}
+
+/* Actions hover-dropdown menu */
+.action-menu-trigger {
+  position: relative;
+  
+  &:hover .actions-dropdown {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.actions-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  min-width: 170px;
+  z-index: 105;
+  padding: 6px 0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  .dropdown-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+
+    &:hover {
+      background-color: var(--bg-main);
+    }
+  }
+}
+
+.text-emerald { color: var(--color-delivered) !important; }
+.text-indigo { color: var(--brand) !important; }
+.text-teal { color: var(--color-warehouse) !important; }
+.text-amber { color: var(--color-delivery) !important; }
+.text-red { color: var(--color-returned) !important; }
+
+/* Empty state styling */
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  gap: 8px;
+
+  .empty-icon {
+    font-size: 48px;
+  }
+}
+
+/* Flex alignments helper */
+.flex-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Modal Simulation styles */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.6); /* Slate dark backdrop */
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-card {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  width: 480px;
+  max-width: 90%;
+  overflow: hidden;
+  animation: modalSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-main);
+  
+  h3 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+  }
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  
+  &:hover {
+    color: var(--color-returned);
+  }
+}
+
+.modal-body {
+  padding: 24px;
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-main);
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+@keyframes modalSlide {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

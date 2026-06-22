@@ -1,0 +1,127 @@
+<div class="form-container fade-in">
+  <!-- Header -->
+  <div class="flex-between mb-4">
+    <div>
+      <h1 class="page-title">{{ isEditMode ? 'تعديل بيانات الشحنة' : 'إنشاء شحنة جديدة' }}</h1>
+      <p class="page-subtitle">
+        {{ isEditMode ? 'تعديل تفاصيل الشحنة رقم ' + shipmentId : 'أدخل بيانات الشحنة والتحصيل وموقع التوصيل أدناه لتسجيلها بالنظام' }}
+      </p>
+    </div>
+    <button class="btn btn-secondary" routerLink="/shipments">
+      <span class="material-symbols-outlined">arrow_back</span>
+      العودة للقائمة
+    </button>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card">
+    <form (ngSubmit)="onSubmit()" #shipmentForm="ngForm">
+      
+      <!-- Section 1: Customer Info -->
+      <h3 class="section-title">بيانات الراسل والعميل</h3>
+      <div class="form-grid mb-4">
+        <div class="form-group">
+          <label for="customer">العميل الراسل</label>
+          <select id="customer" name="customerName" [(ngModel)]="customerName" class="form-control" required>
+            <option *ngFor="let cust of customers" [value]="cust">{{ cust }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="courier">تعيين المندوب (اختياري)</label>
+          <select id="courier" name="selectedCourierId" [(ngModel)]="selectedCourierId" class="form-control">
+            <option value="">تركها غير معينة...</option>
+            <option *ngFor="let cour of couriers" [value]="cour.id">{{ cour.name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Section 2: Receiver Info -->
+      <h3 class="section-title">بيانات المستلم والعنوان</h3>
+      <div class="form-grid mb-2">
+        <div class="form-group">
+          <label for="recName">اسم المستلم بالكامل</label>
+          <input type="text" id="recName" name="receiverName" [(ngModel)]="receiverName" class="form-control" placeholder="أدخل اسم المستلم..." required />
+        </div>
+        <div class="form-group">
+          <label for="recPhone">رقم هاتف المستلم</label>
+          <input type="text" id="recPhone" name="receiverPhone" [(ngModel)]="receiverPhone" class="form-control" placeholder="مثال: 01012345678" required />
+        </div>
+      </div>
+
+      <div class="form-grid mb-4">
+        <div class="form-group">
+          <label for="gov">المحافظة</label>
+          <select id="gov" name="governorate" [(ngModel)]="governorate" (change)="onGovChange()" class="form-control" required>
+            <option *ngFor="let g of governorates" [value]="g">{{ g }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg">المنطقة</label>
+          <select id="reg" name="region" [(ngModel)]="region" class="form-control" required>
+            <option *ngFor="let r of availableRegions" [value]="r">{{ r }}</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label for="addr">العنوان بالتفصيل (الشارع، رقم المبنى، الشقة)</label>
+          <input type="text" id="addr" name="address" [(ngModel)]="address" class="form-control" placeholder="العلامات المميزة، اسم الشارع، رقم الشقة..." required />
+        </div>
+      </div>
+
+      <!-- Section 3: Package details and COD -->
+      <h3 class="section-title">محتويات الشحنة والمالية</h3>
+      <div class="form-grid mb-4">
+        <div class="form-group">
+          <label for="content">محتوى الشحنة</label>
+          <input type="text" id="content" name="content" [(ngModel)]="content" class="form-control" placeholder="أحذية، ملابس، هاتف محمول..." required />
+        </div>
+        <div class="form-group">
+          <label for="cod">قيمة الشحنة شاملة التحصيل (COD)</label>
+          <div class="input-unit">
+            <input type="number" id="cod" name="codAmount" [(ngModel)]="codAmount" class="form-control" required min="0" />
+            <span class="unit">ج.م</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fee">تكلفة الشحن (تُحسب تلقائياً)</label>
+          <div class="input-unit">
+            <input type="number" id="fee" name="shippingFee" [(ngModel)]="shippingFee" class="form-control" required min="0" />
+            <span class="unit">ج.م</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid mb-4">
+        <div class="form-group">
+          <label for="pcs">عدد القطع</label>
+          <input type="number" id="pcs" name="piecesCount" [(ngModel)]="piecesCount" class="form-control" required min="1" />
+        </div>
+        <div class="form-group">
+          <label for="w">الوزن الكلي (كجم)</label>
+          <input type="number" id="w" name="weight" [(ngModel)]="weight" class="form-control" required min="0.1" step="0.1" />
+        </div>
+        <div class="form-group flex-align-center">
+          <label class="checkbox-container">
+            <input type="checkbox" name="isExchange" [(ngModel)]="isExchange" />
+            <span class="checkmark"></span>
+            <strong>شحنة استبدال (تحصيل شحنة قديمة)</strong>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section 4: Notes -->
+      <div class="form-group mb-4">
+        <label for="notes">ملاحظات تسليم خاصة للمندوب</label>
+        <textarea id="notes" name="notes" [(ngModel)]="notes" class="form-control" placeholder="أدخل أي تعليمات تسليم إضافية..."></textarea>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions flex-end gap-2">
+        <button type="button" class="btn btn-secondary" routerLink="/shipments">إلغاء</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!shipmentForm.form.valid">
+          <span class="material-symbols-outlined">save</span>
+          {{ isEditMode ? 'تحديث الشحنة' : 'حفظ وتسجيل الشحنة' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

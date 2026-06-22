@@ -1,0 +1,49 @@
+.reports-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.section-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.mt-0 { margin-top: 0 !important; }
+.mb-4 { margin-bottom: 24px; }
+
+.summary-footer-row {
+  background-color: var(--bg-main) !important;
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  
+  td {
+    font-size: 13.5px !important;
+    padding: 12px 14px !important;
+  }
+}
+
+.text-right {
+  text-align: right !important;
+}
+
+.text-emerald { color: var(--color-delivered); }
+.text-blue { color: var(--brand); }
+.font-extrabold { font-weight: 800; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-mono { font-family: monospace; }
+.text-sm { font-size: 13px !important; }

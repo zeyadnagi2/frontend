@@ -1,0 +1,37 @@
+<div class="sidebar" [class.collapsed]="isCollapsed">
+  <!-- Brand Section -->
+  <div class="brand-section">
+    <div class="logo-box">
+      <span class="material-symbols-outlined logo-icon">electric_bolt</span>
+    </div>
+    <span class="brand-name" *ngIf="!isCollapsed">إكسبريس</span>
+  </div>
+
+  <!-- Menu Navigation -->
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of filteredMenuItems">
+        <a [routerLink]="[item.path]" routerLinkActive="active" class="nav-link" [title]="item.label">
+          <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+          <span class="nav-label" *ngIf="!isCollapsed">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Footer / Collapse Toggle & Logout -->
+  <div class="sidebar-footer flex-column gap-2">
+    <!-- Logout Button -->
+    <button class="logout-btn" (click)="logout()" [title]="'تسجيل الخروج'">
+      <span class="material-symbols-outlined">logout</span>
+      <span class="btn-label" *ngIf="!isCollapsed">تسجيل الخروج</span>
+    </button>
+
+    <!-- Toggle Collapse Button -->
+    <button class="toggle-btn" (click)="toggleCollapse.emit()" [title]="isCollapsed ? 'توسيع القائمة' : 'طي القائمة'">
+      <span class="material-symbols-outlined">
+        {{ isCollapsed ? 'arrow_back_ios' : 'arrow_forward_ios' }}
+      </span>
+    </button>
+  </div>
+</div>

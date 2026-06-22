@@ -1,0 +1,234 @@
+<div class="shipments-container">
+  <!-- Page Header -->
+  <div class="flex-between mb-4">
+    <div>
+      <h1 class="page-title">قائمة الشحنات</h1>
+      <p class="page-subtitle">عرض وتتبع وإدارة شحنات العملاء والتحصيل والعمليات اللوجستية</p>
+    </div>
+    <button class="btn btn-primary" routerLink="/shipments/create">
+      <span class="material-symbols-outlined">add_circle</span>
+      إنشاء شحنة جديدة
+    </button>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card filter-card mb-4">
+    <div class="form-grid">
+      <!-- Search -->
+      <div class="form-group">
+        <label>البحث السريع</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="رقم البوليصة، العميل، المستلم، الهاتف..." 
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+
+      <!-- Status -->
+      <div class="form-group">
+        <label>حالة الشحنة</label>
+        <select class="form-control" [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+          <option value="">كل الحالات</option>
+          <option *ngFor="let st of statuses" [value]="st">{{ st }}</option>
+        </select>
+      </div>
+
+      <!-- Gov -->
+      <div class="form-group">
+        <label>المحافظة</label>
+        <select class="form-control" [(ngModel)]="selectedGov" (ngModelChange)="applyFilters()">
+          <option value="">كل المحافظات</option>
+          <option *ngFor="let gov of governorates" [value]="gov">{{ gov }}</option>
+        </select>
+      </div>
+
+      <!-- Courier -->
+      <div class="form-group">
+        <label>المندوب</label>
+        <select class="form-control" [(ngModel)]="selectedCourier" (ngModelChange)="applyFilters()">
+          <option value="">كل المناديب</option>
+          <option *ngFor="let c of couriersList" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="flex-end mt-2">
+      <button class="btn btn-secondary btn-sm" (click)="resetFilters()">
+        <span class="material-symbols-outlined">restart_alt</span>
+        إعادة تعيين الفلاتر
+      </button>
+    </div>
+  </div>
+
+  <!-- Shipments Table -->
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>رقم البوليصة</th>
+          <th>العميل الراسل</th>
+          <th>اسم المستلم</th>
+          <th>هاتف المستلم</th>
+          <th>المحافظة والمنطقة</th>
+          <th>مبلغ الشحنة</th>
+          <th>قيمة الشحن</th>
+          <th>الحالة</th>
+          <th>المندوب</th>
+          <th style="width: 120px;">العمليات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of filteredShipments">
+          <td class="policy-number" routerLink="/shipments/details/{{s.id}}">{{ s.id }}</td>
+          <td><strong>{{ s.customerName }}</strong></td>
+          <td>{{ s.receiverName }}</td>
+          <td>{{ s.receiverPhone }}</td>
+          <td>{{ s.governorate }} - {{ s.region }}</td>
+          <td class="amount font-semibold">{{ s.codAmount | number }} ج.م</td>
+          <td class="fee">{{ s.shippingFee }} ج.م</td>
+          <td>
+            <app-status-badge [status]="s.status"></app-status-badge>
+          </td>
+          <td>
+            <span class="courier-badge" *ngIf="s.courierName">
+              <span class="material-symbols-outlined icon">directions_bike</span>
+              {{ s.courierName }}
+            </span>
+            <span class="no-courier" *ngIf="!s.courierName">غير معين</span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <!-- Details -->
+              <button class="btn-icon" routerLink="/shipments/details/{{s.id}}" title="تفاصيل الشحنة والتايم لاين">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+              
+              <!-- Edit -->
+              <button class="btn-icon" routerLink="/shipments/edit/{{s.id}}" title="تعديل الشحنة">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+
+              <!-- Print simulated waybill -->
+              <button class="btn-icon" (click)="simulatePrint(s.id)" title="طباعة بوليصة الشحن">
+                <span class="material-symbols-outlined">print</span>
+              </button>
+
+              <!-- Quick Status Switcher (Action Menu) -->
+              <div class="action-menu-trigger">
+                <button class="btn-icon text-blue" title="إجراءات سريعة">
+                  <span class="material-symbols-outlined">menu_open</span>
+                </button>
+                <div class="actions-dropdown">
+                  <button *ngIf="s.status === 'انتظار'" (click)="updateStatus(s.id, 'مقبولة')" class="dropdown-link text-emerald">
+                    <span class="material-symbols-outlined">check_circle</span> قبول الشحنة
+                  </button>
+                  <button *ngIf="!s.courierName" (click)="openAssignCourier(s.id)" class="dropdown-link text-indigo">
+                    <span class="material-symbols-outlined">assignment_ind</span> تعيين مندوب
+                  </button>
+                  <button *ngIf="s.status === 'مطبوعة' || s.status === 'مقبولة'" (click)="openMoveToShelf(s.id)" class="dropdown-link text-teal">
+                    <span class="material-symbols-outlined">warehouse</span> نقل للمخزن/الرف
+                  </button>
+                  <button *ngIf="s.status === 'في المخزن' || s.status === 'موزعة'" (click)="updateStatus(s.id, 'خرج للتسليم')" class="dropdown-link text-amber">
+                    <span class="material-symbols-outlined">local_shipping</span> خرج للتسليم
+                  </button>
+                  <button *ngIf="s.status === 'خرج للتسليم'" (click)="updateStatus(s.id, 'تم التسليم')" class="dropdown-link text-emerald">
+                    <span class="material-symbols-outlined">task_alt</span> تم التسليم
+                  </button>
+                  <button *ngIf="s.status === 'خرج للتسليم'" (click)="openDelayAction(s.id)" class="dropdown-link text-amber">
+                    <span class="material-symbols-outlined">pending_actions</span> تأجيل التسليم
+                  </button>
+                  <button *ngIf="s.status === 'خرج للتسليم'" (click)="updateStatus(s.id, 'مرتجعة')" class="dropdown-link text-red">
+                    <span class="material-symbols-outlined">assignment_return</span> تسجيل كمرتجع
+                  </button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredShipments.length === 0">
+          <td colspan="10" class="text-center py-8">
+            <div class="empty-list">
+              <span class="material-symbols-outlined empty-icon">inventory_2</span>
+              <p>لم نجد أي شحنات مطابقة للفلاتر أو كلمة البحث.</p>
+              <button class="btn btn-secondary btn-sm mt-2" (click)="resetFilters()">عرض كل الشحنات</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- POPUP MODALS SIMULATION -->
+  
+  <!-- 1. Assign Courier Modal -->
+  <div class="modal-backdrop" *ngIf="showCourierModal">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>إسناد الشحنة إلى مندوب</h3>
+        <button class="close-btn" (click)="closeModals()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-4">اختر المندوب الذي ترغب في تعيينه للشحنة <strong>{{ activeShipmentId }}</strong>:</p>
+        <div class="form-group">
+          <label>قائمة المناديب النشطين</label>
+          <select class="form-control" [(ngModel)]="selectedCourierForAssign">
+            <option value="">اختر مندوباً للتسليم...</option>
+            <option *ngFor="let c of couriersList" [value]="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" (click)="submitCourierAssignment()" [disabled]="!selectedCourierForAssign">حفظ التعيين</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Move to Shelf Modal -->
+  <div class="modal-backdrop" *ngIf="showShelfModal">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>تسكين الشحنة في الرف</h3>
+        <button class="close-btn" (click)="closeModals()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-4">يرجى تحديد الرف أو مساحة التخزين للشحنة <strong>{{ activeShipmentId }}</strong> بالمخزن الرئيسي:</p>
+        <div class="form-group">
+          <label>الرفوف المتاحة</label>
+          <select class="form-control" [(ngModel)]="selectedShelfForMove">
+            <option value="">اختر الرف المناسب...</option>
+            <option *ngFor="let shelf of shelvesList" [value]="shelf.id">{{ shelf.name }} ({{ shelf.id }})</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" (click)="submitShelfMovement()" [disabled]="!selectedShelfForMove">حفظ التسكين</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Delay Shipment Modal -->
+  <div class="modal-backdrop" *ngIf="showDelayModal">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>تأجيل تسليم الشحنة</h3>
+        <button class="close-btn" (click)="closeModals()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-4">يرجى تحديد سبب التأجيل للشحنة <strong>{{ activeShipmentId }}</strong> لتسجيله بالتايم لاين:</p>
+        <div class="form-group">
+          <label>ملاحظات وسبب التأجيل</label>
+          <textarea class="form-control" [(ngModel)]="delayNotes" placeholder="أدخل هنا سبب التأجيل (مثال: العميل طلب التأجيل للغد، لم يتم الرد...)"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeModals()">إلغاء</button>
+        <button class="btn btn-primary btn-accent" (click)="submitDelay()">تأجيل الشحنة</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<div class="topbar">
+  <!-- Search input -->
+  <div class="search-section">
+    <span class="material-symbols-outlined search-icon">search</span>
+    <input type="text" placeholder="البحث برقم البوليصة، اسم العميل، أو الهاتف..." class="search-input" />
+  </div>
+
+  <!-- Actions (Left aligned in LTR, Right aligned in RTL - here it goes left) -->
+  <div class="topbar-actions">
+    <!-- Role switch tool for testing -->
+    <div class="role-selector-container">
+      <button class="role-badge" (click)="toggleUserMenu()">
+        <span class="material-symbols-outlined">shield_person</span>
+        <span class="role-label">{{ currentUser?.role }}</span>
+        <span class="material-symbols-outlined badge-arrow">arrow_drop_down</span>
+      </button>
+      
+      <!-- Role dropdown -->
+      <div class="dropdown-menu" *ngIf="showUserMenu">
+        <div class="dropdown-header">تغيير دور المستخدم (للتجربة)</div>
+        <button *ngFor="let r of roles" class="dropdown-item" [class.active]="currentUser?.role === r" (click)="switchRole(r)">
+          {{ r }}
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item logout-item" (click)="logout()">
+          <span class="material-symbols-outlined">logout</span>
+          خروج من النظام
+        </button>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification-container">
+      <button class="icon-btn" (click)="toggleNotifications()">
+        <span class="material-symbols-outlined">notifications</span>
+        <span class="pulse-badge" *ngIf="getUnreadCount() > 0">{{ getUnreadCount() }}</span>
+      </button>
+
+      <!-- Notifications dropdown -->
+      <div class="dropdown-menu notification-menu" *ngIf="showNotifications">
+        <div class="dropdown-header flex-between">
+          <span>الإشعارات الأخيرة</span>
+          <button class="text-btn" (click)="markAllRead()">تحديد المقروء</button>
+        </div>
+        <div class="notification-list">
+          <div *ngFor="let note of notifications" class="notification-item" [class.unread]="!note.read">
+            <div class="notification-dot" *ngIf="!note.read"></div>
+            <div class="notification-details">
+              <p class="notification-title">{{ note.title }}</p>
+              <span class="notification-time">{{ note.time }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Profile Info -->
+    <div class="profile-section">
+      <div class="avatar-circle">
+        {{ currentUser?.username?.substring(0, 1)?.toUpperCase() || 'أ' }}
+      </div>
+      <div class="user-meta">
+        <span class="user-fullname">{{ currentUser?.name }}</span>
+      </div>
+    </div>
+  </div>
+</div>

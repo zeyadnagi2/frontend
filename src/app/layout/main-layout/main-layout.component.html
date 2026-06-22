@@ -1,0 +1,26 @@
+<div class="app-container" [class.collapsed]="sidebarCollapsed">
+  <!-- Right Sidebar -->
+  <app-sidebar [isCollapsed]="sidebarCollapsed" (toggleCollapse)="toggleSidebar()"></app-sidebar>
+
+  <!-- Content Box -->
+  <div class="content-wrapper" [class.collapsed]="sidebarCollapsed">
+    <!-- Topbar -->
+    <app-topbar></app-topbar>
+
+    <!-- Main Viewport Router -->
+    <main class="page-content fade-in">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<!-- Global Toast Container -->
+<div class="toast-container">
+  <div *ngFor="let toast of toasts$ | async" class="toast-item" [ngClass]="toast.type">
+    <span class="material-symbols-outlined icon">
+      {{ toast.type === 'success' ? 'check_circle' : toast.type === 'danger' ? 'error' : toast.type === 'warning' ? 'warning' : 'info' }}
+    </span>
+    <span class="message">{{ toast.message }}</span>
+    <button class="toast-close" (click)="removeToast(toast.id)">&times;</button>
+  </div>
+</div>

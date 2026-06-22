@@ -1,0 +1,102 @@
+<div class="distribution-container fade-in">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="page-title">توزيع الشحنات والمناديب</h1>
+    <p class="page-subtitle">إسناد الشحنات الجديدة أو الموجودة بالمخزن في دفعات مجمعة إلى مناديب التوصيل لتسهيل حركات الخروج</p>
+  </div>
+
+  <!-- Bulk Assignment Action Bar -->
+  <div class="card mb-4 assign-bar-card" [class.active]="hasSelected()">
+    <div class="assign-layout">
+      <div class="selected-count-badge">
+        <span class="material-symbols-outlined">rule</span>
+        <span>تم تحديد: <strong>{{ selectCount }}</strong> شحنة</span>
+      </div>
+      
+      <div class="assign-form flex-gap-2">
+        <label>مندوب التوصيل المستهدف:</label>
+        <div class="custom-select-container">
+          <button class="custom-select-trigger" (click)="toggleCourierDropdown($event)">
+            <span class="material-symbols-outlined select-icon">directions_bike</span>
+            <span class="select-label">{{ selectedCourierName }}</span>
+            <span class="material-symbols-outlined select-arrow" [class.open]="showCourierDropdown">expand_more</span>
+          </button>
+          
+          <div class="custom-select-dropdown" *ngIf="showCourierDropdown" (click)="$event.stopPropagation()">
+            <div class="custom-select-option placeholder-option" [class.selected]="selectedCourierId === ''" (click)="selectCourier('', 'اختر مندوباً للتسليم...')">
+              اختر مندوباً للتسليم...
+            </div>
+            <div 
+              *ngFor="let c of couriers" 
+              class="custom-select-option" 
+              [class.selected]="selectedCourierId === c.id"
+              (click)="selectCourier(c.id, c.name)"
+            >
+              <span class="material-symbols-outlined option-icon">person</span>
+              <span class="option-text">{{ c.name }}</span>
+            </div>
+          </div>
+        </div>
+        <button 
+          class="btn btn-primary" 
+          [disabled]="!selectedCourierId || !hasSelected()" 
+          (click)="submitBulkAssignment()"
+        >
+          <span class="material-symbols-outlined">assignment_turned_in</span>
+          تأكيد التوزيع في دفعة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipments table -->
+  <div class="card">
+    <div class="card-title">شحنات بانتظار التوزيع والمناديب</div>
+    
+    <div class="table-responsive mt-2">
+      <table class="table-custom text-sm">
+        <thead>
+          <tr>
+            <th style="width: 40px;">
+              <label class="custom-checkbox">
+                <input type="checkbox" [checked]="selectAllChecked" (change)="toggleSelectAll()" />
+                <span class="checkbox-fill"></span>
+              </label>
+            </th>
+            <th>رقم البوليصة</th>
+            <th>العميل الراسل</th>
+            <th>المستلم</th>
+            <th>المحافظة والمنطقة</th>
+            <th>مبلغ التحصيل (COD)</th>
+            <th>تكلفة الشحن</th>
+            <th>حالة الشحنة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of shipments">
+            <td>
+              <label class="custom-checkbox">
+                <input type="checkbox" [(ngModel)]="selectedShipmentIds[s.id]" />
+                <span class="checkbox-fill"></span>
+              </label>
+            </td>
+            <td class="font-mono"><strong>{{ s.id }}</strong></td>
+            <td><strong>{{ s.customerName }}</strong></td>
+            <td>{{ s.receiverName }}</td>
+            <td>{{ s.governorate }} - {{ s.region }}</td>
+            <td class="font-semibold text-emerald">{{ s.codAmount | number }} ج.م</td>
+            <td>{{ s.shippingFee }} ج.م</td>
+            <td>
+              <span class="badge badge-wait">{{ s.status }}</span>
+            </td>
+          </tr>
+          <tr *ngIf="shipments.length === 0">
+            <td colspan="8" class="text-center py-8 text-muted">
+              لا توجد شحنات جديدة بانتظار التوزيع حالياً. جميع الشحنات تم تعيينها لمناديب.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

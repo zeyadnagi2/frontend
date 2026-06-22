@@ -1,0 +1,87 @@
+.form-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 24px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 8px;
+}
+
+/* Numeric input unit positioning */
+.input-unit {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .form-control {
+    padding-left: 45px; /* Leave space on the left for unit in RTL */
+  }
+
+  .unit {
+    position: absolute;
+    left: 14px;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 13px;
+    pointer-events: none;
+  }
+}
+
+/* Checkbox Custom styling */
+.flex-align-center {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-top: 24px; /* Align with input label heights */
+}
+
+.checkbox-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13.5px;
+  user-select: none;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+  
+  strong {
+    color: var(--primary);
+  }
+}
+
+.form-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 32px;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.mb-4 { margin-bottom: 24px; }
+.mb-2 { margin-bottom: 12px; }

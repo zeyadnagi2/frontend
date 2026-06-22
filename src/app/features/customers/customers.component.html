@@ -1,0 +1,158 @@
+<div class="customers-container fade-in">
+  <!-- Header -->
+  <div class="flex-between mb-4">
+    <div>
+      <h1 class="page-title">حسابات العملاء والشركاء</h1>
+      <p class="page-subtitle">إدارة ملفات المتاجر والراسلين، متابعة الأرصدة المالية، وكشوف الحسابات والتكاملات</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <span class="material-symbols-outlined">person_add</span>
+      إضافة عميل جديد
+    </button>
+  </div>
+
+  <!-- Search Card -->
+  <div class="card mb-4">
+    <div class="form-group mb-0">
+      <label>بحث سريع عن عميل</label>
+      <div class="search-box">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input 
+          type="text" 
+          class="form-control search-input" 
+          placeholder="ابحث باسم العميل، اسم النشاط التجاري، الهاتف، أو البريد..." 
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>كود العميل</th>
+          <th>العميل / النشاط التجاري</th>
+          <th>رقم الهاتف</th>
+          <th>البريد الإلكتروني</th>
+          <th>الفرع التابع له</th>
+          <th>نوع التكامل</th>
+          <th>الرصيد المالي</th>
+          <th>قائمة الأسعار</th>
+          <th>الحالة</th>
+          <th>العمليات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of filteredCustomers">
+          <td class="font-mono"><strong>{{ c.id }}</strong></td>
+          <td>
+            <div class="client-info">
+              <span class="name font-bold">{{ c.name }}</span>
+              <span class="business text-muted">{{ c.businessName }}</span>
+            </div>
+          </td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.branch }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-wait': c.integrationType === 'يدوي',
+              'badge-accepted': c.integrationType === 'منصة',
+              'badge-printed': c.integrationType === 'API'
+            }">
+              {{ c.integrationType }}
+            </span>
+          </td>
+          <td>
+            <span class="balance font-bold" [ngClass]="c.balance >= 0 ? 'text-emerald' : 'text-red'">
+              {{ c.balance | number }} ج.م
+            </span>
+          </td>
+          <td><span class="price-list-tag">{{ c.priceListName }}</span></td>
+          <td>
+            <span class="status-badge" [ngClass]="c.status === 'نشط' ? 'active' : 'suspended'">
+              {{ c.status }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon" onclick="alert('كشف حساب العميل التفصيلي')" title="كشف الحساب">
+                <span class="material-symbols-outlined">receipt_long</span>
+              </button>
+              <button class="btn-icon" onclick="alert('قائمة أسعار العميل الخاصة')" title="عرض الأسعار">
+                <span class="material-symbols-outlined">price_change</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredCustomers.length === 0">
+          <td colspan="10" class="text-center py-8 text-muted">لم يتم العثور على أي عملاء</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Customer Modal Simulation -->
+  <div class="modal-backdrop" *ngIf="showAddModal">
+    <div class="modal-card">
+      <div class="modal-header flex-between">
+        <h3>تسجيل عميل جديد على النظام</h3>
+        <button class="close-btn" (click)="closeAddModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>اسم العميل المسؤول</label>
+            <input type="text" class="form-control" [(ngModel)]="newName" placeholder="أدخل الاسم بالكامل..." />
+          </div>
+          <div class="form-group">
+            <label>اسم النشاط التجاري (المتجر)</label>
+            <input type="text" class="form-control" [(ngModel)]="newBusiness" placeholder="مثال: متجر الملابس..." />
+          </div>
+        </div>
+
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="text" class="form-control" [(ngModel)]="newPhone" placeholder="010..." />
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" class="form-control" [(ngModel)]="newEmail" placeholder="info@example.com" />
+          </div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label>العنوان بالكامل</label>
+          <input type="text" class="form-control" [(ngModel)]="newAddress" placeholder="المحافظة، المنطقة، الشارع..." />
+        </div>
+
+        <div class="form-grid mb-2">
+          <div class="form-group">
+            <label>قائمة الأسعار الافتراضية</label>
+            <select class="form-control" [(ngModel)]="newPriceList">
+              <option value="قائمة القاهرة الكبرى الأساسية">قائمة القاهرة الكبرى الأساسية</option>
+              <option value="قائمة الإسكندرية الكبرى">قائمة الإسكندرية الكبرى</option>
+              <option value="قائمة الإلكترونيات المخفضة">قائمة الإلكترونيات المخفضة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>نوع الربط</label>
+            <select class="form-control" [(ngModel)]="newIntegration">
+              <option value="يدوي">لوحة يدوية</option>
+              <option value="منصة">متجر الكتروني (منصة)</option>
+              <option value="API">ربط برمجي مباشر API</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer flex-end gap-2">
+        <button class="btn btn-secondary" (click)="closeAddModal()">إلغاء</button>
+        <button class="btn btn-primary" (click)="submitCustomer()" [disabled]="!newName || !newBusiness || !newPhone">تسجيل العميل</button>
+      </div>
+    </div>
+  </div>
+</div>

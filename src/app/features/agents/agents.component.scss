@@ -1,0 +1,41 @@
+.agents-container {
+  padding: 8px 0;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 700;
+
+  &.active {
+    background-color: #d1fae5;
+    color: #065f46;
+  }
+
+  &.suspended {
+    background-color: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.text-emerald { color: var(--color-delivered); }
+.text-blue { color: var(--brand); }
+.font-semibold { font-weight: 600; }
+.font-mono { font-family: monospace; }
+.mb-4 { margin-bottom: 24px; }
+.mt-2 { margin-top: 12px; }

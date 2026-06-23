@@ -1,0 +1,133 @@
+<div class="reports-container fade-in">
+  
+  <!-- Header -->
+  <div class="screen-header flex-between">
+    <div class="flex-column">
+      <h2>تقارير إنتاجية المندوب</h2>
+      <p class="subtitle text-sm">مراجعة إحصائيات التوصيل والتحصيل وتفاصيل العمولات والمستحقات</p>
+    </div>
+    
+    <button (click)="exportReport()" class="btn btn-primary btn-sm flex-gap-2">
+      <span class="material-symbols-outlined">download</span>
+      <span>تصدير كشف العمل (PDF)</span>
+    </button>
+  </div>
+
+  <!-- Filters Form -->
+  <div class="filters-card card mt-3">
+    <div class="filter-row">
+      <div class="form-group">
+        <label>من تاريخ</label>
+        <input type="date" [(ngModel)]="fromDate" class="form-control" (change)="onFilterChange()" />
+      </div>
+
+      <div class="form-group">
+        <label>إلى تاريخ</label>
+        <input type="date" [(ngModel)]="toDate" class="form-control" (change)="onFilterChange()" />
+      </div>
+
+      <div class="form-group">
+        <label>الحالة</label>
+        <select [(ngModel)]="status" class="form-control" (change)="onFilterChange()">
+          <option value="">جميع الحالات</option>
+          <option [value]="statuses.Delivered">تم التسليم</option>
+          <option [value]="statuses.Delayed">مؤجلة</option>
+          <option [value]="statuses.Returned">مرتجعة</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>طريقة التحصيل</label>
+        <select [(ngModel)]="paymentType" class="form-control" (change)="onFilterChange()">
+          <option value="">جميع الطرق</option>
+          <option value="Cash">كاش</option>
+          <option value="TransferToSenderCustomerBrand">تحويل مباشر للعميل</option>
+          <option value="TransferToShippingOffice">تحويل للمكتب</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Widgets -->
+  <div class="stats-summary-grid mt-4" *ngIf="totals">
+    <div class="stat-widget card">
+      <span class="stat-lbl">إجمالي التسليمات الناجحة</span>
+      <span class="stat-val text-success">{{ totals.delivered }}</span>
+    </div>
+    
+    <div class="stat-widget card">
+      <span class="stat-lbl">إجمالي المرتجعات</span>
+      <span class="stat-val text-danger">{{ totals.returned }}</span>
+    </div>
+
+    <div class="stat-widget card">
+      <span class="stat-lbl">كاش محصل بالعهدة</span>
+      <span class="stat-val text-brand">{{ totals.cashCollected }} ج.م</span>
+    </div>
+
+    <div class="stat-widget card">
+      <span class="stat-lbl">التحويلات الإلكترونية المباشرة</span>
+      <span class="stat-val">{{ totals.transfers }} ج.م</span>
+    </div>
+
+    <div class="stat-widget card highlight-success">
+      <span class="stat-lbl">العمولة المستحقة لك</span>
+      <span class="stat-val text-success">{{ totals.commission }} ج.م</span>
+    </div>
+
+    <div class="stat-widget card highlight-danger">
+      <span class="stat-lbl">الذمة المالية / المتبقي للشركة</span>
+      <span class="stat-val text-danger">{{ totals.debt }} ج.م</span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="store.loading$ | async">
+    <span class="spinner"></span>
+    <p>جاري توليد التقرير المالي...</p>
+  </div>
+
+  <!-- Shipment Table Listing -->
+  <div class="table-responsive mt-4 card" *ngIf="!(store.loading$ | async)">
+    <h3 class="card-title p-3 border-bottom">جدول حركات الشحن للتقرير</h3>
+    
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>البوليصة</th>
+          <th>التاريخ</th>
+          <th>المستلم</th>
+          <th>العنوان</th>
+          <th>التاجر</th>
+          <th>COD</th>
+          <th>الشحن</th>
+          <th>الحالة</th>
+          <th>طريقة السداد</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of reportOrders">
+          <td class="font-bold">{{ order.id }}</td>
+          <td>{{ order.createdDate | date:'yyyy-MM-dd' }}</td>
+          <td>{{ order.receiverName }}</td>
+          <td>{{ order.governorate }} - {{ order.region }}</td>
+          <td>{{ order.customerName }}</td>
+          <td class="font-bold text-success">{{ order.codAmount }} ج.م</td>
+          <td>{{ order.shippingFee }} ج.م</td>
+          <td>
+            <span class="badge" [ngClass]="getBadgeClass(order.status)">
+              {{ order.status }}
+            </span>
+          </td>
+          <td>
+            <span class="text-xs">{{ getPaymentLabel(order) }}</span>
+          </td>
+        </tr>
+        <tr *ngIf="reportOrders.length === 0">
+          <td colspan="9" class="text-center text-muted p-4">لا توجد حركات شحن تطابق خيارات التقرير الحالية.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -501,7 +501,7 @@ export class LoginComponent {
         } else if (this.accountType === 'Customer') {
           this.router.navigate(['/shipments/create']);
         } else if (this.accountType === 'Courier') {
-          this.router.navigate(['/shipments']);
+          this.router.navigate(['/courier/dashboard']);
         }
       },
       error: (err) => {

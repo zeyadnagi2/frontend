@@ -49,11 +49,15 @@ export class SidebarComponent {
     const user = this.authService.currentUserValue;
     if (!user) return [];
 
-    // Couriers see shipments and notifications
+    // Couriers see their dedicated portal pages
     if (user.role === UserRole.Courier) {
-      return this.menuItems.filter(item => 
-        item.path === '/shipments' || item.path === '/notifications'
-      );
+      return [
+        { label: 'لوحة تحكم المندوب', path: '/courier/dashboard', icon: 'dashboard' },
+        { label: 'طلبات المندوب', path: '/courier/orders', icon: 'local_shipping' },
+        { label: 'مسح الباركود', path: '/courier/scan', icon: 'qr_code_scanner' },
+        { label: 'تقارير المندوب', path: '/courier/reports', icon: 'analytics' },
+        { label: 'حساب المندوب', path: '/courier/account', icon: 'manage_accounts' }
+      ];
     }
 
     // Customers see shipments, notifications and AI assistant

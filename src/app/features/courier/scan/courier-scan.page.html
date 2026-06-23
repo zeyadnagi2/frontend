@@ -1,0 +1,133 @@
+<div class="scan-container fade-in">
+  
+  <div class="screen-header">
+    <h2>مسح باركود الشحنة</h2>
+    <p class="subtitle text-sm">وجه الكاميرا نحو باركود البوليصة أو أدخل الرقم يدوياً</p>
+  </div>
+
+  <div class="scan-grid mt-4">
+    <!-- Right: Camera Viewfinder Simulation -->
+    <div class="viewfinder-card card">
+      <div class="camera-stream">
+        <!-- Viewfinder overlay lines -->
+        <div class="laser-line"></div>
+        <div class="focus-brackets">
+          <div class="bracket top-left"></div>
+          <div class="bracket top-right"></div>
+          <div class="bracket bottom-left"></div>
+          <div class="bracket bottom-right"></div>
+        </div>
+        
+        <div class="mock-video-bg">
+          <span class="material-symbols-outlined camera-icon animate-pulse">photo_camera</span>
+          <span class="viewfinder-text">الكاميرا نشطة وجاهزة للمسح</span>
+        </div>
+      </div>
+
+      <!-- Simulation helpers -->
+      <div class="sim-helpers mt-3">
+        <label class="text-xs text-muted font-bold">محاكاة مسح الكاميرا (أزرار تجريبية):</label>
+        <div class="helper-buttons">
+          <button (click)="simulateScan('EXP100003')" class="btn btn-secondary btn-sm">شحنة معينة لك (ناجح)</button>
+          <button (click)="simulateScan('EXP100004')" class="btn btn-secondary btn-sm">شحنة لمندوب آخر (محظور)</button>
+          <button (click)="simulateScan('EXP999999')" class="btn btn-secondary btn-sm">بوليصة غير موجودة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left: Manual Entry & Results -->
+    <div class="results-column">
+      
+      <!-- Manual fallback card -->
+      <div class="manual-card card">
+        <h3 class="card-title">إدخل رقم البوليصة يدوياً</h3>
+        
+        <form (ngSubmit)="onManualSubmit()" #manualForm="ngForm" class="manual-form">
+          <div class="form-group mb-2">
+            <input 
+              type="text" 
+              [(ngModel)]="waybillInput" 
+              name="waybillInput" 
+              placeholder="مثال: EXP100003..." 
+              class="form-control"
+              required
+              pattern="[eE][xX][pP]\d+"
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            class="btn btn-primary w-full" 
+            [disabled]="manualForm.invalid || (store.loading$ | async)"
+          >
+            <span *ngIf="!(store.loading$ | async)">التحقق والبحث</span>
+            <span *ngIf="store.loading$ | async" class="flex-gap-2">
+              <span class="spinner"></span>
+              جاري الاستعلام...
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Result card if successful -->
+      <div class="result-success card animate-slide-up" *ngIf="scannedOrder">
+        <div class="success-header flex-gap-2">
+          <span class="material-symbols-outlined success-icon">check_circle</span>
+          <div class="flex-column">
+            <span class="font-bold text-success">تم التعرف على الشحنة بنجاح</span>
+            <span class="text-xs text-muted">رقم بوليصة الشحن: {{ scannedOrder.id }}</span>
+          </div>
+        </div>
+
+        <div class="order-preview-box mt-3">
+          <div class="preview-row">
+            <span class="lbl">المستلم:</span>
+            <span class="val font-bold">{{ scannedOrder.receiverName }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="lbl">العنوان:</span>
+            <span class="val text-sm">{{ scannedOrder.governorate }} - {{ scannedOrder.region }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="lbl">التاجر:</span>
+            <span class="val">{{ scannedOrder.customerName }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="lbl">COD:</span>
+            <span class="val price font-bold">{{ scannedOrder.codAmount }} ج.م</span>
+          </div>
+          <div class="preview-row">
+            <span class="lbl">الحالة:</span>
+            <span class="val">
+              <span class="badge badge-wait">{{ scannedOrder.status }}</span>
+            </span>
+          </div>
+        </div>
+
+        <button 
+          [routerLink]="['/courier/orders', scannedOrder.id]" 
+          class="btn btn-primary w-full mt-3 flex-gap-2"
+        >
+          <span>فتح تفاصيل الشحنة واتخاذ إجراء</span>
+          <span class="material-symbols-outlined">arrow_left</span>
+        </button>
+      </div>
+
+      <!-- Error card if blocked/failed -->
+      <div class="result-error card animate-slide-up" *ngIf="errorMsg">
+        <div class="error-header flex-gap-3">
+          <span class="material-symbols-outlined error-icon">block</span>
+          <div class="flex-column">
+            <span class="font-bold text-danger">تم حظر الوصول للبيانات</span>
+            <p class="error-desc text-sm mt-1">{{ errorMsg }}</p>
+          </div>
+        </div>
+        
+        <div class="error-action mt-3">
+          <button (click)="clearError()" class="btn btn-secondary w-full">إعادة المحاولة / مسح بوليصة أخرى</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

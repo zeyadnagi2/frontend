@@ -1,0 +1,292 @@
+<div class="details-container fade-in" *ngIf="order">
+  
+  <!-- Back Button & Header -->
+  <div class="details-header card">
+    <div class="header-main">
+      <a routerLink="/courier/orders" class="back-link">
+        <span class="material-symbols-outlined">arrow_forward</span>
+        <span>العودة للطلبات</span>
+      </a>
+      <div class="waybill-flex mt-2">
+        <h2>شحنة رقم #{{ order.id }}</h2>
+        <span class="badge" [ngClass]="getBadgeClass(order.status)">
+          {{ order.status }}
+        </span>
+      </div>
+    </div>
+
+    <div class="header-meta text-xs">
+      <div>المندوب المعين: <strong>{{ order.courierName || 'غير معين' }}</strong></div>
+      <div>تاريخ الإنشاء: <strong>{{ order.createdDate | date:'yyyy-MM-dd HH:mm' }}</strong></div>
+    </div>
+  </div>
+
+  <div class="details-grid mt-4">
+    <!-- Right Column: Info Cards -->
+    <div class="info-column">
+      
+      <!-- Receiver Card (مرسل إليه) -->
+      <div class="info-card card">
+        <h3 class="card-title">
+          <span class="flex-gap-2">
+            <span class="material-symbols-outlined header-icon">person</span>
+            <span>بيانات المستلم (مرسل إليه)</span>
+          </span>
+        </h3>
+        
+        <div class="info-fields">
+          <div class="info-row">
+            <span class="lbl">الاسم الكامل:</span>
+            <span class="val font-bold">{{ order.receiverName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">رقم الهاتف:</span>
+            <span class="val font-bold">{{ order.receiverPhone }}</span>
+          </div>
+          <div class="info-row" *ngIf="getReceiverPhoneSecond()">
+            <span class="lbl">هاتف بديل:</span>
+            <span class="val">{{ getReceiverPhoneSecond() }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">المحافظة:</span>
+            <span class="val">{{ order.governorate }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">المنطقة:</span>
+            <span class="val">{{ order.region }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">العنوان بالتفصيل:</span>
+            <span class="val text-sm">{{ order.address }}</span>
+          </div>
+        </div>
+
+        <!-- Call & Map Action buttons -->
+        <div class="card-buttons mt-4">
+          <a [href]="'tel:' + order.receiverPhone" class="btn btn-secondary flex-1">
+            <span class="material-symbols-outlined text-success">call</span>
+            <span>اتصال بالمستلم</span>
+          </a>
+          <a 
+            [href]="'https://maps.google.com/?q=' + order.governorate + ' ' + order.region + ' ' + order.address" 
+            target="_blank" 
+            class="btn btn-secondary flex-1"
+          >
+            <span class="material-symbols-outlined text-danger">distance</span>
+            <span>عرض على الخريطة</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Sender / Customer Card -->
+      <div class="info-card card">
+        <h3 class="card-title">
+          <span class="flex-gap-2">
+            <span class="material-symbols-outlined header-icon">storefront</span>
+            <span>الراسل / المتجر (العميل)</span>
+          </span>
+        </h3>
+        
+        <div class="info-fields">
+          <div class="info-row">
+            <span class="lbl">المتجر / البراند:</span>
+            <span class="val font-bold">{{ order.customerName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">رقم هاتف الراسل:</span>
+            <span class="val">01029876543 (افتراضي)</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">مرجع العميل:</span>
+            <span class="val text-xs text-muted">REF-{{ order.id }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Summary Card -->
+      <div class="info-card card financial">
+        <h3 class="card-title">
+          <span class="flex-gap-2">
+            <span class="material-symbols-outlined header-icon">payments</span>
+            <span>الملخص المالي للمعاملة</span>
+          </span>
+        </h3>
+
+        <div class="info-fields">
+          <div class="info-row">
+            <span class="lbl">قيمة الشحنة (COD):</span>
+            <span class="val cod-val font-bold">{{ order.codAmount }} ج.م</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">قيمة الشحن:</span>
+            <span class="val">{{ order.shippingFee }} ج.م</span>
+          </div>
+          <div class="info-row highlight">
+            <span class="lbl">طريقة الدفع:</span>
+            <span class="val font-bold">{{ getPaymentMethodLabel() }}</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">حالة التحصيل المالي:</span>
+            <span class="val">
+              <span class="badge" [class.badge-delivered]="order.paymentStatus === 'تم التحصيل'" [class.badge-wait]="order.paymentStatus === 'انتظار'">
+                {{ order.paymentStatus === 'تم التحصيل' ? 'تم التحصيل' : 'معلق بانتظار التحصيل' }}
+              </span>
+            </span>
+          </div>
+          <div class="info-row font-bold text-success border-top mt-2 pt-2">
+            <span class="lbl text-success">عمولتك المتوقعة:</span>
+            <span class="val">15 ج.م</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Left Column: Timeline, Notes & Attachments -->
+    <div class="timeline-column">
+      
+      <!-- Next Actions panel -->
+      <div class="actions-card card">
+        <h3 class="card-title">إجراءات المندوب المتاحة</h3>
+        
+        <div class="actions-flex mt-2">
+          <button 
+            class="btn btn-primary flex-1" 
+            (click)="openStatusDialog()" 
+            [disabled]="isActionDisabled()"
+          >
+            <span class="material-symbols-outlined">edit_square</span>
+            <span>تحديث الحالة والتحصيل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Attach Proof/Image Form -->
+      <div class="attachments-card card mt-4">
+        <h3 class="card-title">
+          <span class="flex-gap-2">
+            <span class="material-symbols-outlined header-icon">photo_camera</span>
+            <span>أرفق إثباتاً أو صورة الشحنة</span>
+          </span>
+        </h3>
+
+        <form (ngSubmit)="onUploadAttachment()" #attachForm="ngForm" class="upload-inline-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="category">التصنيف *</label>
+              <select id="category" name="category" [(ngModel)]="attachCategory" class="form-control" required>
+                <option value="" disabled>اختر التصنيف...</option>
+                <option value="إثبات تسليم">إثبات تسليم (POD)</option>
+                <option value="إثبات تحويل بنكي">إثبات تحويل بنكي</option>
+                <option value="شحنة تالفة">شحنة تالفة / معيوبة</option>
+                <option value="محاولة تسليم فاشلة">محاولة تسليم فاشلة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الملف *</label>
+              <input type="file" (change)="onFileSelected($event)" class="form-control" required accept="image/*" />
+            </div>
+          </div>
+
+          <div class="form-group mt-2">
+            <label for="attachNote">ملاحظة على الصورة</label>
+            <input 
+              type="text" 
+              id="attachNote" 
+              name="attachNote" 
+              [(ngModel)]="attachNote" 
+              placeholder="ملاحظات توضيحية حول الصورة..." 
+              class="form-control"
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            class="btn btn-secondary btn-sm mt-2 w-full" 
+            [disabled]="attachForm.invalid || !selectedFile || isUploading"
+          >
+            <span class="material-symbols-outlined">upload</span>
+            <span *ngIf="!isUploading">رفع وإرفاق الصورة للشحنة</span>
+            <span *ngIf="isUploading">جاري رفع الملف...</span>
+          </button>
+        </form>
+
+        <!-- Render uploaded attachments if any -->
+        <div class="attachments-list mt-3" *ngIf="getAttachments().length > 0">
+          <h4 class="text-xs text-muted mb-2">المرفقات المسجلة:</h4>
+          <div class="attachment-item card p-2" *ngFor="let att of getAttachments()">
+            <div class="flex-between">
+              <div class="flex-gap-2">
+                <span class="material-symbols-outlined text-brand">image</span>
+                <span class="text-sm font-bold">{{ att.category }}</span>
+              </div>
+              <span class="text-xs text-muted">{{ att.date | date:'shortTime' }}</span>
+            </div>
+            <p class="text-xs text-muted mt-1" *ngIf="att.note">{{ att.note }}</p>
+            <div class="attachment-mock-img mt-2">
+              <span class="material-symbols-outlined">check_circle</span>
+              <span>تم حفظ الصورة على الخادم: {{ att.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Notes log -->
+      <div class="notes-card card mt-4">
+        <h3 class="card-title">إضافة ملاحظة على الجدول الزمني</h3>
+        <div class="note-add-flex">
+          <input 
+            type="text" 
+            [(ngModel)]="newNoteText" 
+            placeholder="اكتب ملاحظة ليراها العميل ومسؤول التشغيل..." 
+            class="form-control"
+          />
+          <button 
+            (click)="onAddNote()" 
+            [disabled]="!newNoteText.trim()" 
+            class="btn btn-primary"
+          >
+            إرسال
+          </button>
+        </div>
+      </div>
+
+      <!-- Order Timeline -->
+      <div class="timeline-card card mt-4">
+        <h3 class="card-title">سجل الحركة والجدول الزمني</h3>
+        
+        <div class="timeline-list">
+          <div class="timeline-item" *ngFor="let event of order.timeline">
+            <div class="timeline-badge" [ngClass]="getBadgeClass(event.status)">
+              <span class="material-symbols-outlined icon">
+                {{ event.status === statuses.Delivered ? 'done_all' : 'info' }}
+              </span>
+            </div>
+            <div class="timeline-content card">
+              <div class="timeline-header-flex">
+                <span class="timeline-status font-bold">{{ event.status }}</span>
+                <span class="timeline-time text-xs text-muted">{{ event.timestamp | date:'yyyy-MM-dd HH:mm' }}</span>
+              </div>
+              <p class="timeline-desc text-sm mt-1">{{ event.notes }}</p>
+              <div class="timeline-actor text-xs text-muted mt-2">
+                بواسطة: <strong>{{ event.user }}</strong> ({{ event.role }})
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<app-courier-order-action-dialog 
+  *ngIf="showStatusModal && order" 
+  [orderId]="order.id" 
+  [currentStatus]="order.status" 
+  [codAmount]="order.codAmount" 
+  [shippingFee]="order.shippingFee" 
+  (confirm)="onStatusConfirm($event)" 
+  (cancel)="closeStatusDialog()"
+></app-courier-order-action-dialog>

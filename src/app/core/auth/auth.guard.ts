@@ -8,6 +8,21 @@ export const authGuard: CanActivateFn = (route, state): boolean | UrlTree => {
   const router = inject(Router);
 
   if (authService.isAuthenticated()) {
+    const user = authService.currentUserValue;
+    const isCourier = user?.role === UserRole.Courier;
+    const targetUrl = state.url;
+
+    // Segregate courier routes
+    if (isCourier) {
+      if (!targetUrl.startsWith('/courier') && !targetUrl.startsWith('/notifications') && targetUrl !== '/auth/login') {
+        return router.createUrlTree(['/courier/dashboard']);
+      }
+    } else {
+      if (targetUrl.startsWith('/courier')) {
+        return router.createUrlTree(['/dashboard']);
+      }
+    }
+
     const requiredRoles = route.data?.['roles'] as UserRole[];
     if (!requiredRoles || requiredRoles.length === 0) {
       return true;
@@ -17,10 +32,13 @@ export const authGuard: CanActivateFn = (route, state): boolean | UrlTree => {
       return true;
     }
 
-    // Role not authorized — redirect to dashboard without firing a second navigation
-    return router.createUrlTree(['/dashboard']);
+    // Role not authorized — redirect to appropriate dashboard
+    return isCourier 
+      ? router.createUrlTree(['/courier/dashboard']) 
+      : router.createUrlTree(['/dashboard']);
   }
 
-  // Not authenticated — redirect to login as a UrlTree (single atomic navigation, no loop)
+  // Not authenticated — redirect to login
   return router.createUrlTree(['/auth/login']);
 };
+

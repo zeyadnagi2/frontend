@@ -1,0 +1,94 @@
+<div class="account-container fade-in">
+  
+  <!-- Title -->
+  <div class="screen-header">
+    <h2>كشف الحساب والذمة المالية</h2>
+    <p class="subtitle text-sm">تتبع الذمة المالية الحالية، عمولات التوصيل، وسجل التحركات النقدية مع الفرع الرئيسي</p>
+  </div>
+
+  <!-- Wallet Balances Row -->
+  <div class="balances-grid mt-4">
+    <!-- Custody Card -->
+    <div class="balance-card card highlight-danger">
+      <div class="card-body-flex">
+        <span class="material-symbols-outlined icon text-danger">payments</span>
+        <div class="flex-column">
+          <span class="lbl text-muted text-xs font-bold">العهدة الحالية بالذمة</span>
+          <span class="val font-bold text-danger">{{ custodyTotal }} ج.م</span>
+        </div>
+      </div>
+      <div class="card-footer-desc text-xs text-muted mt-2">
+        المبالغ النقدية (الكاش) التي تم تحصيلها يدويًا من المستلمين ولم يتم تسليمها للفرع بعد.
+      </div>
+    </div>
+
+    <!-- Commission Card -->
+    <div class="balance-card card highlight-success">
+      <div class="card-body-flex">
+        <span class="material-symbols-outlined icon text-success">monetization_on</span>
+        <div class="flex-column">
+          <span class="lbl text-muted text-xs font-bold">محفظة العمولات المستحقة</span>
+          <span class="val font-bold text-success">{{ commissionTotal }} ج.م</span>
+        </div>
+      </div>
+      <div class="card-footer-desc text-xs text-muted mt-2">
+        أرباحك التراكمية المستحقة كعمولة توصيل (15 ج.م لكل شحنة ناجحة). تصرف مع التسوية.
+      </div>
+    </div>
+
+    <!-- Direct transfers summary (information only) -->
+    <div class="balance-card card highlight-blue">
+      <div class="card-body-flex">
+        <span class="material-symbols-outlined icon text-brand">account_balance</span>
+        <div class="flex-column">
+          <span class="lbl text-muted text-xs font-bold">إجمالي التحويلات للراسل</span>
+          <span class="val font-bold text-brand">{{ transferTotal }} ج.م</span>
+        </div>
+      </div>
+      <div class="card-footer-desc text-xs text-muted mt-2">
+        قيمة الشحنات التي تم تحويلها إلكترونياً بشكل مباشر لحساب العملاء/التجار.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger Transaction Log Table -->
+  <div class="table-responsive card mt-4">
+    <h3 class="card-title p-3 border-bottom">سجل الحركات المالية التفصيلي (Ledger)</h3>
+    
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>تاريخ الحركة</th>
+          <th>رقم المعاملة</th>
+          <th>البيان والتفاصيل</th>
+          <th>نوع العملية</th>
+          <th>المرجع</th>
+          <th>القيمة المالية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let entry of ledgerEntries">
+          <td>{{ entry.date | date:'yyyy-MM-dd HH:mm' }}</td>
+          <td class="font-bold">{{ entry.id }}</td>
+          <td>{{ entry.description }}</td>
+          <td>
+            <span class="badge" [ngClass]="getTypeBadgeClass(entry.type)">
+              {{ getTypeLabel(entry.type) }}
+            </span>
+          </td>
+          <td>
+            <span *ngIf="entry.referenceId" class="monospace text-xs">{{ entry.referenceId }}</span>
+            <span *ngIf="!entry.referenceId" class="text-muted">-</span>
+          </td>
+          <td class="font-bold" [ngClass]="entry.amount >= 0 ? 'text-success' : 'text-danger'">
+            {{ entry.amount >= 0 ? '+' : '' }}{{ entry.amount }} ج.م
+          </td>
+        </tr>
+        <tr *ngIf="ledgerEntries.length === 0">
+          <td colspan="6" class="text-center text-muted p-4">لا توجد حركات مسجلة بكشف الحساب حالياً.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

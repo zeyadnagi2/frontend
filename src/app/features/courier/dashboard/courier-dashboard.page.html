@@ -1,0 +1,166 @@
+<div class="dashboard-container fade-in" *ngIf="kpis">
+  
+  <!-- Quick Actions Grid -->
+  <div class="quick-shortcuts-grid mt-3">
+    <a routerLink="/courier/scan" class="shortcut-btn card accent-glow">
+      <span class="material-symbols-outlined icon text-accent">qr_code_scanner</span>
+      <div class="shortcut-lbl">
+        <h4>مسح شحنة جديدة</h4>
+        <p class="text-xs text-muted">وجه الكاميرا أو أدخل الكود</p>
+      </div>
+    </a>
+
+    <a routerLink="/courier/orders" class="shortcut-btn card">
+      <span class="material-symbols-outlined icon text-brand">local_shipping</span>
+      <div class="shortcut-lbl">
+        <h4>تصفح شحنات اليوم</h4>
+        <p class="text-xs text-muted">إجمالي {{ kpis.todayAssigned }} شحنة قيد التسليم</p>
+      </div>
+    </a>
+
+    <a routerLink="/courier/account" class="shortcut-btn card">
+      <span class="material-symbols-outlined icon text-success">payments</span>
+      <div class="shortcut-lbl">
+        <h4>كشف الحساب والعهدة</h4>
+        <p class="text-xs text-muted">العهدة الحالية: {{ kpis.cashPendingHandover }} ج.م</p>
+      </div>
+    </a>
+  </div>
+
+  <!-- KPIs Grid -->
+  <div class="metrics-grid mt-4">
+    <!-- Metric Card: Today's Pending -->
+    <div class="metric-card card grad-slate" (click)="navigateToOrdersWithStatus(statuses.Distributed)">
+      <div class="metric-flex">
+        <span class="material-symbols-outlined icon">assignment</span>
+        <div class="metric-label">شحنات قيد التسليم اليوم</div>
+      </div>
+      <div class="metric-value">{{ kpis.todayAssigned }}</div>
+      <div class="metric-footer text-xs">اضغط للتصفية والعرض</div>
+    </div>
+
+    <!-- Metric Card: Delivered Success Rate -->
+    <div class="metric-card card grad-emerald" (click)="navigateToOrdersWithStatus(statuses.Delivered)">
+      <div class="metric-flex">
+        <span class="material-symbols-outlined icon">check_circle</span>
+        <div class="metric-label">تم تسليمه (النجاح)</div>
+      </div>
+      <div class="metric-value">{{ kpis.deliveredCount }} <span class="percent-sub">({{ kpis.deliverySuccessRate }}%)</span></div>
+      <div class="metric-footer text-xs">نسبة الإنجاز الفعلية للشحنات</div>
+    </div>
+
+    <!-- Metric Card: Exceptions (Postponed / Returned / Failed) -->
+    <div class="metric-card card grad-rose">
+      <div class="metric-flex">
+        <span class="material-symbols-outlined icon">warning</span>
+        <div class="metric-label">الاستثناءات والمرتجعات</div>
+      </div>
+      <div class="exceptions-subgrid">
+        <div class="ex-item" (click)="navigateToOrdersWithStatus(statuses.Delayed)">
+          <span class="ex-val">{{ kpis.postponedCount }}</span>
+          <span class="ex-lbl text-xs">مؤجل</span>
+        </div>
+        <div class="ex-item" (click)="navigateToOrdersWithStatus(statuses.Returned)">
+          <span class="ex-val">{{ kpis.returnedCount }}</span>
+          <span class="ex-lbl text-xs">مرتجع</span>
+        </div>
+        <div class="ex-item" (click)="navigateToOrdersWithStatus(statuses.Cancelled)">
+          <span class="ex-val">{{ kpis.failedCount }}</span>
+          <span class="ex-lbl text-xs">فشل</span>
+        </div>
+      </div>
+      <div class="metric-footer text-xs">اضغط لعرض الشحنات المستثناة</div>
+    </div>
+  </div>
+
+  <!-- Financial KPIs Row -->
+  <div class="grid-2 mt-4">
+    
+    <!-- Cash Wallet Card -->
+    <div class="card financial-widget">
+      <h3 class="card-title">
+        <span class="flex-gap-2">
+          <span class="material-symbols-outlined text-success">wallet</span>
+          <span>العهد والمبالغ المحصلة</span>
+        </span>
+      </h3>
+
+      <div class="financial-metrics">
+        <div class="fin-box">
+          <span class="fin-lbl text-xs text-muted">إجمالي الكاش المحصل</span>
+          <span class="fin-val font-bold text-success">{{ kpis.cashCollected }} ج.م</span>
+        </div>
+        <div class="fin-box highlight">
+          <span class="fin-lbl text-xs text-muted">العهدة الحالية (معك)</span>
+          <span class="fin-val font-bold text-danger">{{ kpis.cashPendingHandover }} ج.م</span>
+        </div>
+      </div>
+
+      <div class="closing-summary mt-3 text-xs">
+        <span class="material-symbols-outlined info-icon text-muted">info</span>
+        <span>{{ kpis.lastClosingSummary }}</span>
+      </div>
+    </div>
+
+    <!-- Transfers & Commissions Card -->
+    <div class="card financial-widget">
+      <h3 class="card-title">
+        <span class="flex-gap-2">
+          <span class="material-symbols-outlined text-brand">account_balance</span>
+          <span>التحويلات الإلكترونية والعمولات</span>
+        </span>
+      </h3>
+
+      <div class="financial-metrics">
+        <div class="fin-box">
+          <span class="fin-lbl text-xs text-muted">تحويلات مباشرة للراسل</span>
+          <span class="fin-val font-bold text-brand">{{ kpis.transferredToSender }} ج.م</span>
+        </div>
+        <div class="fin-box">
+          <span class="fin-lbl text-xs text-muted">تحويلات لمكتب الشحن</span>
+          <span class="fin-val font-bold">{{ kpis.transferredToOffice }} ج.م</span>
+        </div>
+      </div>
+
+      <div class="commission-footer mt-3 font-bold text-success border-top pt-2">
+        <span>إجمالي عمولاتك المستحقة:</span>
+        <span>{{ kpis.commission }} ج.م</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent Orders List at Bottom -->
+  <div class="recent-list-card card mt-4">
+    <h3 class="card-title">
+      <span>شحنات نشطة تحتاج إجراء سريع</span>
+      <a routerLink="/courier/orders" class="text-xs text-brand font-bold">عرض جميع الشحنات</a>
+    </h3>
+
+    <div class="recent-orders-list mt-2" *ngIf="recentOrders.length > 0">
+      <div class="recent-row card p-3" *ngFor="let order of recentOrders">
+        <div class="flex-between">
+          <span class="waybill monospace">{{ order.id }}</span>
+          <span class="badge" [ngClass]="getBadgeClass(order.status)">{{ order.status }}</span>
+        </div>
+
+        <div class="flex-between mt-2 text-sm">
+          <div>المستلم: <strong>{{ order.receiverName }}</strong> ({{ order.region }})</div>
+          <div class="price font-bold">{{ order.codAmount }} ج.م</div>
+        </div>
+
+        <div class="flex-gap-2 mt-3">
+          <a [routerLink]="['/courier/orders', order.id]" class="btn btn-secondary btn-sm flex-1">تفاصيل</a>
+          <a [href]="'tel:' + order.receiverPhone" class="btn btn-secondary btn-sm btn-icon">
+            <span class="material-symbols-outlined">call</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state p-3 text-center text-muted" *ngIf="recentOrders.length === 0">
+      لا توجد شحنات معلقة حالياً. عمل رائع!
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,245 @@
+.dashboard-container {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.welcome-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px !important;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: white;
+  border: none;
+
+  h2 {
+    color: white;
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .welcome-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* Shortcuts */
+.quick-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  @media(max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shortcut-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px !important;
+  text-decoration: none;
+  transition: var(--transition);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  .icon {
+    font-size: 32px;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-title);
+  }
+
+  &.accent-glow {
+    border-color: rgba(249, 115, 22, 0.3);
+    box-shadow: 0 0 15px rgba(249, 115, 22, 0.08);
+  }
+}
+
+/* Metrics */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media(max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  color: white;
+  border: none;
+  cursor: pointer;
+  padding: 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: var(--transition);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .metric-flex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon {
+    font-size: 24px;
+    opacity: 0.9;
+  }
+
+  .metric-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0.95;
+  }
+
+  .metric-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .percent-sub {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .metric-footer {
+    opacity: 0.8;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 6px;
+    margin-top: 4px;
+  }
+
+  /* Gradients */
+  &.grad-slate { background: linear-gradient(135deg, #475569 0%, #334155 100%); }
+  &.grad-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  &.grad-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); cursor: default; }
+}
+
+.exceptions-subgrid {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0;
+
+  .ex-item {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: var(--transition);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .ex-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .ex-lbl {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Financial metrics widget */
+.financial-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.financial-metrics {
+  display: flex;
+  gap: 16px;
+  
+  .fin-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+
+    &.highlight {
+      background-color: #fef2f2;
+      border-color: #fee2e2;
+      .fin-val {
+        color: var(--color-returned);
+      }
+    }
+  }
+
+  .fin-val {
+    font-size: 20px;
+    margin-top: 6px;
+  }
+}
+
+.closing-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  background-color: #f1f5f9;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.border-top {
+  border-top: 1px solid var(--border);
+}
+
+/* Recent list */
+.recent-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recent-row {
+  display: flex;
+  flex-direction: column;
+  box-shadow: none !important;
+  background-color: #fafafa !important;
+  border-color: var(--border) !important;
+  gap: 6px;
+
+  .waybill {
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .price {
+    color: var(--brand);
+  }
+}

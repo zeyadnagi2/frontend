@@ -1,0 +1,247 @@
+<div class="orders-container fade-in">
+  
+  <!-- Screen Title -->
+  <div class="screen-header">
+    <div class="flex-column">
+      <h2>طلبات الشحن المسندة</h2>
+      <p class="subtitle text-sm">عرض وإدارة الشحنات المخصصة للتسليم اليوم</p>
+    </div>
+    
+    <a routerLink="/courier/scan" class="btn btn-accent btn-sm">
+      <span class="material-symbols-outlined">qr_code_scanner</span>
+      <span>مسح باركود جديد</span>
+    </a>
+  </div>
+
+  <!-- Filters & Search Section -->
+  <div class="filters-card card">
+    <div class="search-box">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        (input)="onSearchInput()" 
+        placeholder="ابحث برقم البوليصة، اسم المستلم، الهاتف، المنطقة أو التاجر..." 
+        class="form-control search-input"
+      />
+    </div>
+
+    <div class="filter-controls">
+      <!-- Status Filter -->
+      <div class="filter-item">
+        <label>حالة الشحنة</label>
+        <select [(ngModel)]="selectedStatus" (change)="onFilterChange()" class="form-control">
+          <option value="">جميع الحالات</option>
+          <option [value]="statuses.Distributed">موزعة (انتظار الخروج)</option>
+          <option [value]="statuses.OutForDelivery">خرج للتسليم</option>
+          <option [value]="statuses.Delivered">تم التسليم بالكامل</option>
+          <option [value]="statuses.PartiallyDelivered">تسليم جزئي</option>
+          <option [value]="statuses.Delayed">مؤجلة</option>
+          <option [value]="statuses.Returned">مرتجعة</option>
+        </select>
+      </div>
+
+      <!-- Area/Region Filter -->
+      <div class="filter-item">
+        <label>المنطقة</label>
+        <select [(ngModel)]="selectedArea" (change)="onFilterChange()" class="form-control">
+          <option value="">كل المناطق</option>
+          <option value="مدينة نصر">مدينة نصر</option>
+          <option value="مصر الجديدة">مصر الجديدة</option>
+          <option value="المعادي">المعادي</option>
+          <option value="التجمع الخامس">التجمع الخامس</option>
+          <option value="الدقي">الدقي</option>
+          <option value="المهندسين">المهندسين</option>
+          <option value="الهرم">الهرم</option>
+          <option value="سموحة">سموحة</option>
+        </select>
+      </div>
+
+      <!-- Payment Handling Filter -->
+      <div class="filter-item">
+        <label>نوع السداد والتحصيل</label>
+        <select [(ngModel)]="selectedPaymentType" (change)="onFilterChange()" class="form-control">
+          <option value="">كل الأنواع</option>
+          <option value="Cash">كاش</option>
+          <option value="TransferToSenderCustomerBrand">تحويل مباشر للراسل</option>
+          <option value="TransferToShippingOffice">تحويل للمكتب</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-state" *ngIf="store.loading$ | async">
+    <span class="spinner"></span>
+    <p>جاري تحديث قائمة الطلبات...</p>
+  </div>
+
+  <!-- Orders Content -->
+  <div *ngIf="!(store.loading$ | async)">
+    <!-- Empty List -->
+    <div class="empty-state card" *ngIf="orders.length === 0">
+      <span class="material-symbols-outlined empty-icon">assignment_late</span>
+      <h3>لا توجد شحنات مطابقة</h3>
+      <p>لم نجد أي شحنات مسندة إليك تطابق خيارات البحث الحالية.</p>
+    </div>
+
+    <div *ngIf="orders.length > 0">
+      <!-- Mobile Cards List (Visible on mobile/tablet) -->
+      <div class="orders-mobile-list">
+        <div class="order-mobile-card card" *ngFor="let order of orders">
+          <div class="card-header-flex">
+            <span class="waybill-no">{{ order.id }}</span>
+            <span class="badge" [ngClass]="getBadgeClass(order.status)">
+              {{ order.status }}
+            </span>
+          </div>
+
+          <div class="card-body-details">
+            <div class="detail-row">
+              <span class="lbl">المستلم:</span>
+              <span class="val font-bold">{{ order.receiverName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">العنوان:</span>
+              <span class="val text-sm">{{ order.governorate }} - {{ order.region }} ({{ order.address }})</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">المرسل / المتجر:</span>
+              <span class="val">{{ order.customerName }}</span>
+            </div>
+            <div class="finance-row">
+              <div class="fin-item">
+                <span class="lbl">COD:</span>
+                <span class="val price">{{ order.codAmount }} ج.م</span>
+              </div>
+              <div class="fin-item">
+                <span class="lbl">الشحن:</span>
+                <span class="val">{{ order.shippingFee }} ج.م</span>
+              </div>
+            </div>
+            
+            <div class="detail-row payment-status-row" *ngIf="order.paymentStatus !== 'انتظار'">
+              <span class="lbl">تحصيل:</span>
+              <span class="val badge-success">{{ getPaymentLabel(order) }}</span>
+            </div>
+          </div>
+
+          <!-- Quick action triggers -->
+          <div class="card-actions">
+            <!-- Phone trigger -->
+            <a [href]="'tel:' + order.receiverPhone" class="action-btn-circle call" title="اتصال بالمستلم">
+              <span class="material-symbols-outlined">call</span>
+            </a>
+            
+            <!-- Map trigger -->
+            <a [href]="'https://maps.google.com/?q=' + order.governorate + ' ' + order.region + ' ' + order.address" target="_blank" class="action-btn-circle map" title="فتح الخريطة">
+              <span class="material-symbols-outlined">distance</span>
+            </a>
+
+            <!-- View details page -->
+            <a [routerLink]="['/courier/orders', order.id]" class="action-btn-circle view" title="تفاصيل كاملة">
+              <span class="material-symbols-outlined">visibility</span>
+            </a>
+
+            <!-- Update Status trigger -->
+            <button (click)="openStatusDialog(order)" class="action-btn-rect primary" [disabled]="isActionDisabled(order)">
+              <span class="material-symbols-outlined">edit_square</span>
+              <span>تحديث الحالة والتحصيل</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Table (Hidden on mobile) -->
+      <div class="table-responsive orders-desktop-table mt-4">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>البوليصة</th>
+              <th>المستلم</th>
+              <th>الهاتف</th>
+              <th>العنوان</th>
+              <th>التاجر</th>
+              <th>مطلوب تحصيله</th>
+              <th>رسوم الشحن</th>
+              <th>الحالة</th>
+              <th>التحصيل</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders">
+              <td class="font-bold">{{ order.id }}</td>
+              <td>{{ order.receiverName }}</td>
+              <td>{{ order.receiverPhone }}</td>
+              <td>{{ order.governorate }} - {{ order.region }}</td>
+              <td>{{ order.customerName }}</td>
+              <td class="font-bold price-text">{{ order.codAmount }} ج.م</td>
+              <td>{{ order.shippingFee }} ج.م</td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass(order.status)">
+                  {{ order.status }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="order.paymentStatus === 'انتظار'" class="text-muted text-xs">معلق</span>
+                <span *ngIf="order.paymentStatus !== 'انتظار'" class="text-xs font-bold text-success">{{ getPaymentLabel(order) }}</span>
+              </td>
+              <td>
+                <div class="flex-gap-2">
+                  <a [routerLink]="['/courier/orders', order.id]" class="btn btn-secondary btn-sm btn-icon" title="تفاصيل">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </a>
+                  <a [href]="'tel:' + order.receiverPhone" class="btn btn-secondary btn-sm btn-icon" title="اتصال">
+                    <span class="material-symbols-outlined">call</span>
+                  </a>
+                  <button (click)="openStatusDialog(order)" class="btn btn-primary btn-sm" [disabled]="isActionDisabled(order)">تحديث الحالة والتحصيل</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Server side Pagination Simulation -->
+      <div class="pagination-container mt-4 card">
+        <span class="pagination-info">إجمالي النتائج: {{ totalCount }} شحنة (صفحة {{ currentPage }} من {{ totalPages() }})</span>
+        <div class="pagination-controls">
+          <button 
+            class="btn btn-secondary btn-sm" 
+            [disabled]="currentPage === 1" 
+            (click)="setPage(currentPage - 1)"
+          >
+            السابق
+          </button>
+          <button 
+            class="btn btn-secondary btn-sm" 
+            *ngFor="let p of getPagesArray()" 
+            [class.btn-primary]="currentPage === p"
+            (click)="setPage(p)"
+          >
+            {{ p }}
+          </button>
+          <button 
+            class="btn btn-secondary btn-sm" 
+            [disabled]="currentPage === totalPages()" 
+            (click)="setPage(currentPage + 1)"
+          >
+            التالي
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<app-courier-order-action-dialog 
+  *ngIf="showStatusModal && selectedOrder" 
+  [orderId]="selectedOrder.id" 
+  [currentStatus]="selectedOrder.status" 
+  [codAmount]="selectedOrder.codAmount" 
+  [shippingFee]="selectedOrder.shippingFee" 
+  (confirm)="onStatusConfirm($event)" 
+  (cancel)="closeStatusDialog()"
+></app-courier-order-action-dialog>

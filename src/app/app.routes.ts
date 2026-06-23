@@ -105,6 +105,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/users/users.component').then(m => m.UsersComponent),
         canActivate: [authGuard],
         data: { roles: [UserRole.Admin] }
+      },
+      {
+        path: 'courier',
+        loadChildren: () => import('./features/courier/courier.routes').then(m => m.courierRoutes)
       }
     ]
   },
